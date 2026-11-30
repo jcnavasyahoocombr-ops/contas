@@ -6,30 +6,24 @@
 <title>Livro de Contas</title>
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet" />
 <link rel="stylesheet" href="style.css" />
 </head>
 <body>
 
-<!-- TELA DE CARREGAMENTO (evita o "flash" da tela de login ao dar F5) -->
-<div id="tela-carregando" class="tela-carregando">
-  <p>Carregando…</p>
-</div>
+<div id="tela-carregando" class="tela-carregando"><p>Carregando…</p></div>
 
-<!-- TELA DE LOGIN -->
+<!-- LOGIN -->
 <div id="tela-login" class="tela-login" hidden>
-  <div class="login-caixa">
-    <p class="login-eyebrow">livro de contas</p>
+  <div class="login-caixa vidro">
+    <div class="logo"><span class="logo-icone">L</span>Contas.</div>
     <h1>Suas contas, do seu jeito.</h1>
-    <p class="login-sub">Entre com seu e-mail e senha para acessar seus lançamentos, de qualquer aparelho.</p>
-
+    <p class="login-sub">Entre com e-mail e senha para ver seus lançamentos de qualquer aparelho.</p>
     <form id="form-login" class="form-login">
-      <label>
-        E-mail
+      <label>E-mail
         <input type="email" id="login-email" required autocomplete="email" />
       </label>
-      <label>
-        Senha
+      <label>Senha
         <input type="password" id="login-senha" required autocomplete="current-password" minlength="6" />
       </label>
       <p id="login-erro" class="login-erro" hidden></p>
@@ -43,69 +37,110 @@
 
 <!-- APP -->
 <div id="app" class="app" hidden>
-  <aside class="barra-lateral">
-    <div class="marca">
-      <span class="marca-linha2">Contas</span>
+
+  <header class="topo">
+    <div class="logo"><span class="logo-icone">L</span>Contas.</div>
+    <label class="busca vidro">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="m20 20-4-4"/></svg>
+      <input type="search" id="busca-global" placeholder="Buscar lançamentos…" autocomplete="off" />
+    </label>
+    <div class="usuario vidro">
+      <span class="avatar" id="user-avatar">?</span>
+      <span class="usuario-nome" id="user-nome">—</span>
+      <button id="btn-sair" class="btn-sair" title="Sair da conta" aria-label="Sair da conta">
+        <svg viewBox="0 0 24 24"><path d="M10 4H5v16h5M15 8l4 4-4 4M19 12H9"/></svg>
+      </button>
     </div>
-    <nav class="nav-principal">
-      <button class="nav-item ativo" data-view="resumo">Resumo</button>
-      <button class="nav-item" data-view="planilha">Planilha</button>
-      <button class="nav-item" data-view="lancamentos">Lançamentos</button>
-      <button class="nav-item" data-view="cartoes">Cartões</button>
-    </nav>
-    <button id="btn-sair" class="btn-sair">Sair da conta</button>
-  </aside>
+  </header>
+
+  <nav class="nav-principal vidro" aria-label="Seções">
+    <button class="nav-item ativo" data-view="resumo" title="Resumo" aria-label="Resumo">
+      <svg viewBox="0 0 24 24"><rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/></svg>
+      <span>Resumo</span>
+    </button>
+    <button class="nav-item" data-view="planilha" title="Planilha" aria-label="Planilha">
+      <svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M3 19c.6-3 3-4.5 6-4.5s5.4 1.5 6 4.5M16 5.2a3 3 0 0 1 0 5.6M18 14.8c1.6.6 2.6 2 3 4.2"/></svg>
+      <span>Planilha</span>
+    </button>
+    <button class="nav-item" data-view="lancamentos" title="Novo lançamento" aria-label="Novo lançamento">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 8v8M8 12h8"/></svg>
+      <span>Lançar</span>
+    </button>
+    <button class="nav-item" data-view="cartoes" title="Cartões" aria-label="Cartões">
+      <svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="12.5" rx="2.5"/><path d="M3 10.5h18M7 15h3"/></svg>
+      <span>Cartões</span>
+    </button>
+  </nav>
 
   <main class="conteudo">
 
-    <!-- VIEW: RESUMO -->
+    <!-- RESUMO -->
     <section id="view-resumo" class="view">
       <header class="view-header">
         <div class="seletor-mes">
-          <button id="mes-anterior" class="seta-mes" aria-label="Mês anterior">‹</button>
+          <button id="mes-anterior" class="seta-mes vidro" aria-label="Mês anterior">‹</button>
           <div class="mes-clicavel">
             <h2 id="mes-atual-label">—</h2>
             <input type="month" id="mes-input-resumo" class="mes-input-oculto" aria-label="Escolher mês" />
           </div>
-          <button id="mes-proximo" class="seta-mes" aria-label="Próximo mês">›</button>
+          <button id="mes-proximo" class="seta-mes vidro" aria-label="Próximo mês">›</button>
         </div>
       </header>
 
-      <div class="grade-resumo">
-        <div class="cartao-total cartao-total--geral">
-          <p class="cartao-total-rotulo">Total do mês</p>
-          <p class="cartao-total-valor" id="total-mes-valor">R$ 0,00</p>
+      <div class="grade-kpi">
+        <div class="kpi vidro">
+          <p class="kpi-rotulo">Total do mês</p>
+          <p class="kpi-valor" id="total-mes-valor">R$ 0,00</p>
         </div>
-        <div class="cartao-total cartao-total--debito">
-          <p class="cartao-total-rotulo">Débito (à vista)</p>
-          <p class="cartao-total-valor" id="total-debito-valor">R$ 0,00</p>
+        <div class="kpi vidro kpi--debito">
+          <p class="kpi-rotulo">Débito (à vista)</p>
+          <p class="kpi-valor" id="total-debito-valor">R$ 0,00</p>
         </div>
-        <div class="cartao-total cartao-total--credito">
-          <p class="cartao-total-rotulo">Crédito (faturas do mês)</p>
-          <p class="cartao-total-valor" id="total-credito-valor">R$ 0,00</p>
+        <div class="kpi vidro kpi--credito">
+          <p class="kpi-rotulo">Crédito (faturas)</p>
+          <p class="kpi-valor" id="total-credito-valor">R$ 0,00</p>
         </div>
-      </div>
-
-      <div class="bloco-secao">
-        <h3>Quem de fora deve o quê</h3>
-        <p class="bloco-sub">Compras de outras pessoas no cartão de vocês, somadas desde o início (some daqui quando a pessoa pagar de volta).</p>
-        <div id="lista-devedores" class="lista-devedores">
-          <p class="vazio">Nenhum lançamento ainda.</p>
-        </div>
-        <div class="linha-total-geral">
-          <span>Total geral acumulado</span>
-          <strong id="total-geral-valor">R$ 0,00</strong>
+        <div class="kpi vidro">
+          <p class="kpi-rotulo">Saldo do casal</p>
+          <p class="kpi-valor" id="saldo-casal-valor">—</p>
+          <p class="kpi-nota" id="saldo-casal-nota"></p>
         </div>
       </div>
 
-      <div class="bloco-secao">
-        <h3>Faturas por cartão — <span id="mes-atual-label-2">—</span></h3>
-        <div id="lista-faturas-cartao" class="lista-faturas-cartao">
-          <p class="vazio">Nenhum cartão cadastrado ainda.</p>
+      <div class="grade-graficos">
+        <div class="vidro bloco">
+          <h3>Gastos por categoria</h3>
+          <p class="bloco-sub">Onde o dinheiro foi neste mês.</p>
+          <div id="donut-categorias" class="donut-linha"></div>
+        </div>
+        <div class="vidro bloco">
+          <h3>Mês a mês</h3>
+          <p class="bloco-sub">Total lançado por mês. Toque numa barra para abrir o mês.</p>
+          <div id="grafico-meses" class="grafico-meses"></div>
         </div>
       </div>
 
-      <div class="bloco-secao">
+      <div class="grade-duas">
+        <div class="vidro bloco">
+          <h3>Faturas — <span id="mes-atual-label-2">—</span></h3>
+          <div id="lista-faturas-cartao" class="lista-faturas-cartao">
+            <p class="vazio">Nenhum cartão cadastrado ainda.</p>
+          </div>
+        </div>
+        <div class="vidro bloco">
+          <h3>Quem de fora deve o quê</h3>
+          <p class="bloco-sub">Compras de outras pessoas no cartão de vocês. Some daqui quando a pessoa pagar.</p>
+          <div id="lista-devedores" class="lista-devedores">
+            <p class="vazio">Nenhum lançamento ainda.</p>
+          </div>
+          <div class="linha-total-geral">
+            <span>Total acumulado</span>
+            <strong id="total-geral-valor">R$ 0,00</strong>
+          </div>
+        </div>
+      </div>
+
+      <div class="vidro bloco">
         <div class="lancamentos-lista-header">
           <h3>Detalhamento do mês</h3>
           <div class="acoes-selecao">
@@ -114,104 +149,76 @@
           </div>
         </div>
         <div id="resumo-categorias" class="resumo-categorias"></div>
-
         <div class="filtro-linha">
-          <label>
-            Filtrar por categoria
-            <select id="filtro-categoria">
-              <option value="todas">Todas</option>
-            </select>
+          <label>Filtrar por categoria
+            <select id="filtro-categoria"><option value="todas">Todas</option></select>
           </label>
         </div>
-
         <div id="lista-lancamentos" class="lista-lancamentos">
           <p class="vazio">Nenhum lançamento ainda.</p>
         </div>
       </div>
     </section>
 
-    <!-- VIEW: PLANILHA -->
+    <!-- PLANILHA -->
     <section id="view-planilha" class="view" hidden>
       <header class="view-header">
         <div class="seletor-mes">
-          <button id="mes-anterior-planilha" class="seta-mes" aria-label="Mês anterior">‹</button>
+          <button id="mes-anterior-planilha" class="seta-mes vidro" aria-label="Mês anterior">‹</button>
           <div class="mes-clicavel">
             <h2 id="mes-atual-label-planilha">—</h2>
             <input type="month" id="mes-input-planilha" class="mes-input-oculto" aria-label="Escolher mês" />
           </div>
-          <button id="mes-proximo-planilha" class="seta-mes" aria-label="Próximo mês">›</button>
+          <button id="mes-proximo-planilha" class="seta-mes vidro" aria-label="Próximo mês">›</button>
         </div>
       </header>
-
-      <p class="bloco-sub">
-        Informe o salário de cada um no mês e veja, lado a lado, o que cada
-        pessoa gastou e quanto sobra (ou falta).
-      </p>
-
+      <p class="bloco-sub">Informe o salário de cada um e veja o que cada pessoa gastou e quanto sobra.</p>
       <div id="colunas-planilha" class="colunas-planilha"></div>
-
-      <div class="linha-total-geral linha-total-geral--planilha">
+      <div class="linha-total-geral linha-total-geral--planilha vidro">
         <span>Saldo do casal no mês</span>
         <strong id="saldo-geral-planilha">R$ 0,00</strong>
       </div>
     </section>
 
-    <!-- VIEW: LANÇAMENTOS -->
+    <!-- LANÇAMENTOS -->
     <section id="view-lancamentos" class="view" hidden>
-      <header class="view-header">
-        <h2 id="titulo-form-lancamento">Novo lançamento</h2>
-      </header>
-
-      <form id="form-lancamento" class="form-lancamento">
-        <label>
-          O que foi
+      <header class="view-header"><h2 id="titulo-form-lancamento">Novo lançamento</h2></header>
+      <form id="form-lancamento" class="form-lancamento vidro">
+        <label>O que foi
           <input type="text" id="lanc-descricao" placeholder="Ex: Mercado, Cinema, Gasolina" required />
         </label>
-
         <div class="linha-dupla">
-          <label>
-            Valor total (R$)
+          <label>Valor total (R$)
             <input type="text" id="lanc-valor" inputmode="numeric" placeholder="R$ 0,00" required />
           </label>
-          <label>
-            Data da compra
+          <label>Data da compra
             <input type="date" id="lanc-data" required />
           </label>
         </div>
-
-        <label>
-          De quem é essa conta
-          <div class="grupo-radio" id="grupo-owner"><!-- preenchido via JS com os nomes de firebase-config.js --></div>
+        <label>De quem é essa conta
+          <div class="grupo-radio" id="grupo-owner"></div>
           <input type="text" id="lanc-owner-nome" placeholder="Nome da pessoa" hidden />
         </label>
-
-        <label>
-          Categoria
-          <div class="grupo-radio" id="grupo-categoria"><!-- preenchido via JS com firebase-config.js --></div>
+        <label>Categoria
+          <div class="grupo-radio" id="grupo-categoria"></div>
           <input type="text" id="lanc-categoria-nome" placeholder="Nome da categoria" hidden />
         </label>
-
-        <label>
-          Forma de pagamento
+        <label>Forma de pagamento
           <div class="grupo-radio" id="grupo-pagamento">
             <label class="radio-pill"><input type="radio" name="pagamento" value="credito" checked /> Crédito</label>
             <label class="radio-pill"><input type="radio" name="pagamento" value="debito" /> Débito</label>
           </div>
         </label>
-
         <div id="campos-credito" class="campos-credito">
-          <label>
-            Cartão
-            <div class="grupo-radio" id="grupo-cartao"><!-- preenchido via JS --></div>
+          <label>Cartão
+            <div class="grupo-radio" id="grupo-cartao"></div>
           </label>
-          <label id="campo-parcelas-linha">
-            Parcelas
+          <label id="campo-parcelas-linha">Parcelas
             <input type="number" id="lanc-parcelas" min="1" max="48" value="1" />
           </label>
           <p id="aviso-parcela-edicao" class="preview-parcelas" hidden></p>
           <p id="preview-parcelas" class="preview-parcelas"></p>
         </div>
-
         <p id="lanc-erro" class="login-erro" hidden></p>
         <div class="login-botoes">
           <button type="submit" class="btn btn-primario" id="btn-salvar-lancamento">Salvar lançamento</button>
@@ -220,29 +227,22 @@
       </form>
     </section>
 
-    <!-- VIEW: CARTÕES -->
+    <!-- CARTÕES -->
     <section id="view-cartoes" class="view" hidden>
-      <header class="view-header">
-        <h2>Seus cartões</h2>
-      </header>
-
-      <form id="form-cartao" class="form-lancamento">
-        <label>
-          Nome do cartão
+      <header class="view-header"><h2>Seus cartões</h2></header>
+      <form id="form-cartao" class="form-lancamento vidro">
+        <label>Nome do cartão
           <input type="text" id="cartao-nome" placeholder="Ex: Nubank, Inter, Itaú" required />
         </label>
         <div class="linha-dupla">
-          <label>
-            Dia de virada (fechamento)
+          <label>Dia de virada (fechamento)
             <input type="number" id="cartao-virada" min="1" max="31" required />
           </label>
-          <label>
-            Dia de vencimento
+          <label>Dia de vencimento
             <input type="number" id="cartao-vencimento" min="1" max="31" required />
           </label>
         </div>
-        <label>
-          Limite do cartão (opcional)
+        <label>Limite do cartão (opcional)
           <input type="text" id="cartao-limite" inputmode="numeric" placeholder="R$ 0,00" />
         </label>
         <p id="cartao-erro" class="login-erro" hidden></p>
@@ -252,13 +252,9 @@
         </div>
       </form>
 
-      <div class="bloco-secao">
-        <div id="lista-cartoes" class="lista-cartoes">
-          <p class="vazio">Nenhum cartão cadastrado ainda.</p>
-        </div>
-      </div>
+      <div class="vidro bloco"><div id="lista-cartoes" class="lista-cartoes"><p class="vazio">Nenhum cartão cadastrado ainda.</p></div></div>
 
-      <div class="bloco-secao">
+      <div class="vidro bloco">
         <h3>Categorias</h3>
         <p class="bloco-sub">Aparecem como opção na hora de lançar um gasto.</p>
         <form id="form-categoria" class="form-categoria-inline">
