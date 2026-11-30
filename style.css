@@ -26,7 +26,7 @@ body {
     radial-gradient(900px 500px at 12% 8%, rgba(120, 170, 210, 0.22), transparent 60%),
     radial-gradient(800px 600px at 85% 90%, rgba(70, 110, 150, 0.25), transparent 60%),
     url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='300' height='300'><filter id='f'><feTurbulence type='fractalNoise' baseFrequency='0.012 0.05' numOctaves='4' seed='7'/><feColorMatrix values='0 0 0 0 0.7  0 0 0 0 0.85  0 0 0 0 1  0 0 0 1.6 -0.55'/></filter><rect width='300' height='300' filter='url(%23f)' opacity='0.5'/></svg>");
-  background-attachment: fixed;
+  background-attachment: ;
   -webkit-font-smoothing: antialiased;
 }
 
