@@ -133,6 +133,9 @@ onAuthStateChanged(auth, (user) => {
     uid = user.uid;
     telaLogin.hidden = true;
     telaApp.hidden = false;
+    const nomeUsuario = (user.email || "?").split("@")[0];
+    document.getElementById("user-nome").textContent = nomeUsuario;
+    document.getElementById("user-avatar").textContent = nomeUsuario.charAt(0);
     iniciarListeners();
   } else {
     uid = null;
@@ -178,6 +181,7 @@ function iniciarListeners() {
       salariosPorMes[d.id] = d.data().valores || {};
     });
     renderizarPlanilha();
+    renderizarResumo();
   });
 
   const refFaturas = collection(db, "households", householdId, "faturas_status");
@@ -432,6 +436,14 @@ function renderizarListaCategorias() {
     });
   });
 }
+
+// Busca global (barra do topo): filtra a lista "Detalhamento do mês" pela descrição
+let textoBusca = "";
+document.getElementById("busca-global").addEventListener("input", (e) => {
+  textoBusca = e.target.value.trim().toLowerCase();
+  document.querySelector('.nav-item[data-view="resumo"]').click();
+  renderizarLancamentos();
+});
 
 // Filtro de categoria na lista de lançamentos do mês
 const filtroCategoria = document.getElementById("filtro-categoria");
@@ -744,8 +756,9 @@ function renderizarLancamentos() {
 
   // Lista filtrada
   const lista = document.getElementById("lista-lancamentos");
-  const filtrados =
-    categoriaFiltro === "todas" ? doMes : doMes.filter((l) => (l.categoria || "Outros") === categoriaFiltro);
+  const filtrados = doMes
+    .filter((l) => categoriaFiltro === "todas" || (l.categoria || "Outros") === categoriaFiltro)
+    .filter((l) => !textoBusca || `${l.descricao} ${l.owner} ${l.categoria || ""}`.toLowerCase().includes(textoBusca));
 
   if (filtrados.length === 0) {
     lista.innerHTML = '<p class="vazio">Nenhum lançamento neste mês.</p>';
@@ -885,6 +898,24 @@ function renderizarResumo() {
   document.getElementById("total-credito-valor").textContent = formatarMoeda(totalCredito);
   document.getElementById("total-mes-valor").textContent = formatarMoeda(totalDebito + totalCredito);
 
+  // Saldo do casal: salários informados na Planilha menos o que o casal gastou
+  const salMes = salariosPorMes[mesSelecionado] || {};
+  const totalSalarios = pessoas.reduce((s, p) => s + (salMes[p] || 0), 0);
+  const gastoCasal = doMes.filter((l) => pessoas.includes(l.owner)).reduce((s, l) => s + l.valor, 0);
+  const saldoEl = document.getElementById("saldo-casal-valor");
+  if (totalSalarios > 0) {
+    const saldo = totalSalarios - gastoCasal;
+    saldoEl.textContent = formatarMoeda(saldo);
+    saldoEl.className = "kpi-valor " + (saldo >= 0 ? "saldo-positivo" : "saldo-negativo");
+    document.getElementById("saldo-casal-nota").textContent = `de ${formatarMoeda(totalSalarios)} em salários`;
+  } else {
+    saldoEl.textContent = "—";
+    saldoEl.className = "kpi-valor";
+    document.getElementById("saldo-casal-nota").textContent = "Informe os salários na Planilha.";
+  }
+
+  renderizarGraficos(doMes, totalDebito + totalCredito);
+
   // Faturas por cartão, no mês selecionado
   const listaFaturas = document.getElementById("lista-faturas-cartao");
   if (cartoes.length === 0) {
@@ -980,6 +1011,76 @@ function renderizarResumo() {
 
   const totalGeral = Object.values(porOwner).reduce((s, v) => s + Math.max(0, v), 0);
   document.getElementById("total-geral-valor").textContent = formatarMoeda(totalGeral);
+}
+
+// ---------- GRÁFICOS DO RESUMO ----------
+const CORES_GRAFICO = ["#9ccdf5", "#5b8fb9", "#7fd1b0", "#d6c28a", "#b9a0dd", "#6e7f90"];
+
+function renderizarGraficos(doMes, total) {
+  // Rosca: gastos por categoria no mês (top 5 + "Outras")
+  const porCat = {};
+  doMes.forEach((l) => {
+    const c = l.categoria || "Outros";
+    porCat[c] = (porCat[c] || 0) + l.valor;
+  });
+  let itens = Object.entries(porCat).sort((a, b) => b[1] - a[1]);
+  if (itens.length > 6) {
+    const resto = itens.slice(5).reduce((s, [, v]) => s + v, 0);
+    itens = [...itens.slice(0, 5), ["Outras", resto]];
+  }
+
+  const donut = document.getElementById("donut-categorias");
+  if (total <= 0) {
+    donut.innerHTML = '<p class="vazio">Sem gastos neste mês ainda.</p>';
+  } else {
+    const R = 54;
+    const C = 2 * Math.PI * R;
+    let acumulado = 0;
+    const arcos = itens
+      .map(([, v], i) => {
+        const frac = v / total;
+        const arco = `<circle cx="70" cy="70" r="${R}" stroke="${CORES_GRAFICO[i]}" stroke-dasharray="${Math.max(frac * C - 2, 0.1)} ${C}" stroke-dashoffset="${-acumulado * C}" transform="rotate(-90 70 70)"/>`;
+        acumulado += frac;
+        return arco;
+      })
+      .join("");
+    const legenda = itens
+      .map(
+        ([nome, v], i) => `
+        <li><span class="donut-ponto" style="background:${CORES_GRAFICO[i]}"></span>
+          <span>${escapeHtml(nome)}<small>${Math.round((v / total) * 100)}%</small></span>
+          <b>${formatarMoeda(v)}</b></li>`
+      )
+      .join("");
+    donut.innerHTML = `
+      <svg viewBox="0 0 140 140" class="donut-svg" role="img" aria-label="Gastos por categoria">
+        <circle cx="70" cy="70" r="${R}" stroke="rgba(255,255,255,.07)"/>
+        ${arcos}
+        <text x="70" y="66" font-size="9" style="fill:#8fa2b3">Total</text>
+        <text x="70" y="82" font-size="12" font-weight="600">${formatarMoeda(total)}</text>
+      </svg>
+      <ul class="donut-legenda">${legenda}</ul>`;
+  }
+
+  // Barras: total lançado por mês (2 meses atrás até 9 à frente)
+  const meses = [];
+  for (let i = -2; i <= 9; i++) meses.push(deslocarMes(mesSelecionado, i));
+  const totais = meses.map((m) => lancamentos.filter((l) => l.competencia === m).reduce((s, l) => s + l.valor, 0));
+  const maior = Math.max(...totais, 1);
+  const grafico = document.getElementById("grafico-meses");
+  grafico.innerHTML = meses
+    .map((m, i) => {
+      const [ano, mes] = m.split("-").map(Number);
+      const rotulo = new Date(ano, mes - 1, 1).toLocaleDateString("pt-BR", { month: "short" }).replace(".", "");
+      const altura = totais[i] > 0 ? Math.max((totais[i] / maior) * 100, 4) : 0;
+      return `
+        <button class="barra-mes ${m === mesSelecionado ? "barra-mes--atual" : ""}" data-mes="${m}" title="${nomeMesCompetencia(m)}: ${formatarMoeda(totais[i])}">
+          <span class="barra-mes-trilho"><span class="barra-mes-preenchida" style="height:${altura}%"></span></span>
+          ${rotulo}
+        </button>`;
+    })
+    .join("");
+  grafico.querySelectorAll(".barra-mes").forEach((b) => b.addEventListener("click", () => definirMes(b.dataset.mes)));
 }
 
 // ---------- PLANILHA (colunas por pessoa: gasto x salário) ----------
