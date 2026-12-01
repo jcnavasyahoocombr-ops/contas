@@ -16,7 +16,7 @@
 <!-- LOGIN -->
 <div id="tela-login" class="tela-login" hidden>
   <div class="login-caixa vidro">
-    <div class="logo"><span class="logo-icone">L</span>Contas.</div>
+    <div class="logo">Contas.</div>
     <h1>Suas contas, do seu jeito.</h1>
     <p class="login-sub">Entre com e-mail e senha para ver seus lançamentos de qualquer aparelho.</p>
     <form id="form-login" class="form-login">
@@ -39,7 +39,7 @@
 <div id="app" class="app" hidden>
 
   <header class="topo">
-    <div class="logo"><span class="logo-icone">L</span>Contas.</div>
+    <div class="logo">Contas.</div>
     <label class="busca vidro">
       <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="m20 20-4-4"/></svg>
       <input type="search" id="busca-global" placeholder="Buscar lançamentos…" autocomplete="off" />
@@ -69,6 +69,10 @@
     <button class="nav-item" data-view="cartoes" title="Cartões" aria-label="Cartões">
       <svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="12.5" rx="2.5"/><path d="M3 10.5h18M7 15h3"/></svg>
       <span>Cartões</span>
+    </button>
+    <button class="nav-item" data-view="saude" title="Saúde" aria-label="Saúde">
+      <svg viewBox="0 0 24 24"><path d="M12 3.5v17M3.5 12h17"/><circle cx="12" cy="12" r="9"/></svg>
+      <span>Saúde</span>
     </button>
   </nav>
 
@@ -262,6 +266,87 @@
           <button type="submit" class="btn btn-primario">Adicionar</button>
         </form>
         <div id="lista-categorias" class="resumo-categorias"></div>
+      </div>
+    </section>
+
+    <!-- APLICAÇÕES E MEDIDAS -->
+    <section id="view-saude" class="view" hidden>
+      <header class="view-header">
+        <h2>Aplicações e progresso</h2>
+        <p class="bloco-sub">Registros compartilhados com os outros logins deste espaço.</p>
+      </header>
+
+      <div class="saude-grade">
+        <form id="form-saude" class="form-saude vidro">
+          <h3>Novo registro</h3>
+          <label>Data
+            <input type="date" id="saude-data" required />
+          </label>
+
+          <fieldset class="selecao-ponto">
+            <legend>Onde foi a aplicação?</legend>
+            <p class="saude-ajuda">Vista frontal. Selecione um dos pontos da barriga.</p>
+            <div class="abdomen-map" role="group" aria-label="Pontos da barriga para marcar o local da aplicação">
+              <svg class="abdomen-svg" viewBox="0 0 240 300" aria-hidden="true">
+                <path d="M78 20 57 34 39 91c-5 15 1 31 15 38l13 6-5 57c-2 23 8 41 25 51l-5 36h76l-5-36c17-10 27-28 25-51l-5-57 13-6c14-7 20-23 15-38l-18-57-21-14-19 15H97L78 20Z" />
+                <path class="abdomen-svg-detalhe" d="M120 45v174" />
+                <circle class="abdomen-umbigo" cx="120" cy="147" r="4" />
+              </svg>
+              <button type="button" class="abdomen-ponto" style="--x: 38%; --y: 36%" data-ponto="Superior esquerdo" aria-label="Ponto 1, superior esquerdo" aria-pressed="false">1</button>
+              <button type="button" class="abdomen-ponto" style="--x: 62%; --y: 36%" data-ponto="Superior direito" aria-label="Ponto 2, superior direito" aria-pressed="false">2</button>
+              <button type="button" class="abdomen-ponto" style="--x: 35%; --y: 46%" data-ponto="Médio esquerdo superior" aria-label="Ponto 3, médio esquerdo superior" aria-pressed="false">3</button>
+              <button type="button" class="abdomen-ponto" style="--x: 65%; --y: 46%" data-ponto="Médio direito superior" aria-label="Ponto 4, médio direito superior" aria-pressed="false">4</button>
+              <button type="button" class="abdomen-ponto" style="--x: 35%; --y: 57%" data-ponto="Médio esquerdo inferior" aria-label="Ponto 5, médio esquerdo inferior" aria-pressed="false">5</button>
+              <button type="button" class="abdomen-ponto" style="--x: 65%; --y: 57%" data-ponto="Médio direito inferior" aria-label="Ponto 6, médio direito inferior" aria-pressed="false">6</button>
+              <button type="button" class="abdomen-ponto" style="--x: 38%; --y: 67%" data-ponto="Inferior esquerdo" aria-label="Ponto 7, inferior esquerdo" aria-pressed="false">7</button>
+              <button type="button" class="abdomen-ponto" style="--x: 62%; --y: 67%" data-ponto="Inferior direito" aria-label="Ponto 8, inferior direito" aria-pressed="false">8</button>
+            </div>
+            <p id="saude-ponto-selecionado" class="saude-ponto-selecionado">Nenhum ponto selecionado.</p>
+            <p class="saude-ajuda">Marque o local da aplicação conforme a orientação do seu profissional de saúde.</p>
+          </fieldset>
+
+          <div class="saude-medidas">
+            <label>Peso (kg)
+              <input type="number" id="saude-peso" min="0" max="999" step="0.1" inputmode="decimal" placeholder="Ex.: 75,5" />
+            </label>
+            <label>Cintura (cm)
+              <input type="number" id="saude-cintura" min="0" max="999" step="0.1" inputmode="decimal" />
+            </label>
+            <label>Abdômen (cm)
+              <input type="number" id="saude-abdomen" min="0" max="999" step="0.1" inputmode="decimal" />
+            </label>
+            <label>Quadril (cm)
+              <input type="number" id="saude-quadril" min="0" max="999" step="0.1" inputmode="decimal" />
+            </label>
+            <label>Peito (cm)
+              <input type="number" id="saude-peito" min="0" max="999" step="0.1" inputmode="decimal" />
+            </label>
+            <label>Braço (cm)
+              <input type="number" id="saude-braco" min="0" max="999" step="0.1" inputmode="decimal" />
+            </label>
+            <label>Coxa (cm)
+              <input type="number" id="saude-coxa" min="0" max="999" step="0.1" inputmode="decimal" />
+            </label>
+          </div>
+          <p class="saude-ajuda">Peso e medidas são opcionais em cada registro.</p>
+          <p id="saude-feedback" class="saude-feedback" role="status" aria-live="polite" hidden></p>
+          <button type="submit" class="btn btn-primario">Salvar registro</button>
+        </form>
+
+        <div class="vidro bloco saude-relatorio">
+          <h3>Relatório de progresso</h3>
+          <p class="bloco-sub">Tendência entre o primeiro e o registro mais recente de cada medida.</p>
+          <div id="saude-graficos" class="saude-graficos">
+            <p class="vazio">Seus gráficos aparecerão quando houver medidas registradas.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="vidro bloco saude-historico">
+        <h3>Histórico</h3>
+        <div id="saude-historico" class="saude-lista">
+          <p class="vazio">Nenhum registro ainda.</p>
+        </div>
       </div>
     </section>
 

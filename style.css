@@ -21,12 +21,10 @@ body {
   font-family: var(--fonte);
   color: var(--texto);
   background-color: var(--fundo);
-  /* "Floresta gelada": névoa azulada + textura de geada, sem imagem externa */
-  background-image:
-    radial-gradient(900px 500px at 12% 8%, rgba(120, 170, 210, 0.22), transparent 60%),
-    radial-gradient(800px 600px at 85% 90%, rgba(70, 110, 150, 0.25), transparent 60%),
-    url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='300' height='300'><filter id='f'><feTurbulence type='fractalNoise' baseFrequency='0.012 0.05' numOctaves='4' seed='7'/><feColorMatrix values='0 0 0 0 0.7  0 0 0 0 0.85  0 0 0 0 1  0 0 0 1.6 -0.55'/></filter><rect width='300' height='300' filter='url(%23f)' opacity='0.5'/></svg>");
-  background-attachment: ;
+  background-image: url("fundo.jpg");
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
   -webkit-font-smoothing: antialiased;
 }
 
@@ -54,11 +52,6 @@ svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width:
 .form-login, .form-lancamento { display: flex; flex-direction: column; gap: 18px; }
 
 .logo { display: flex; align-items: center; gap: 10px; font-size: 24px; font-weight: 700; letter-spacing: -0.02em; }
-.logo-icone {
-  width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center;
-  background: var(--azul); color: #0e1a25; font-size: 18px; font-weight: 800;
-}
-
 label { display: flex; flex-direction: column; gap: 7px; font-size: 13px; color: var(--suave); }
 input[type="email"], input[type="password"], input[type="text"], input[type="number"],
 input[type="date"], input[type="search"], select {
@@ -101,15 +94,15 @@ select option { background: #16222e; }
 .busca input:focus { outline: none; }
 .busca:focus-within { border-color: var(--azul); }
 
-.usuario { margin-left: auto; flex-direction: row; align-items: center; gap: 10px; padding: 6px 8px 6px 6px; border-radius: 999px; }
+.usuario { display: flex; flex: 0 0 240px; margin-left: auto; flex-direction: row; align-items: center; gap: 10px; padding: 6px 8px 6px 6px; border-radius: 999px; }
 .avatar { width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; background: var(--azul); color: #0e1a25; font-weight: 700; font-size: 14px; text-transform: uppercase; }
-.usuario-nome { font-size: 13px; font-weight: 600; color: var(--texto); }
+.usuario-nome { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13px; font-weight: 600; color: var(--texto); }
 .btn-sair { background: none; border: none; cursor: pointer; color: var(--suave); display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; }
 .btn-sair:hover { color: var(--vermelho); background: rgba(255,255,255,.06); }
 .btn-sair svg { width: 18px; height: 18px; }
 
 .nav-principal {
-  align-self: start; position: sticky; top: 20px;
+  align-self: start; position: sticky; top: 20px; z-index: 6;
   display: flex; flex-direction: column; gap: 6px; padding: 10px; border-radius: 28px;
 }
 .nav-item {
@@ -117,7 +110,7 @@ select option { background: #16222e; }
   background: none; border: none; border-radius: 18px; color: var(--suave); cursor: pointer;
   transition: background .15s ease, color .15s ease;
 }
-.nav-item span { position: absolute; left: 62px; top: 50%; transform: translateY(-50%); background: var(--vidro-forte); border: 1px solid var(--borda); padding: 6px 10px; border-radius: 8px; font-size: 12px; white-space: nowrap; color: var(--texto); opacity: 0; pointer-events: none; transition: opacity .12s; z-index: 5; }
+.nav-item span { position: absolute; left: 62px; top: 50%; transform: translateY(-50%); background: rgba(40, 58, 76, .98); border: 1px solid var(--borda); padding: 6px 10px; border-radius: 8px; font-size: 12px; white-space: nowrap; color: var(--texto); opacity: 0; pointer-events: none; transition: opacity .12s; z-index: 5; }
 .nav-item:hover span, .nav-item:focus-visible span { opacity: 1; }
 .nav-item:hover { color: var(--texto); background: rgba(255,255,255,.05); }
 .nav-item.ativo { color: #0e1a25; background: var(--azul); }
@@ -259,10 +252,51 @@ select option { background: #16222e; }
 .view > .vidro.bloco { max-width: none; }
 #view-lancamentos .form-lancamento, #view-cartoes .form-lancamento { max-width: 560px; }
 
+/* ---------- aplicações e medidas ---------- */
+.saude-grade { display: grid; grid-template-columns: minmax(0, .95fr) minmax(0, 1.05fr); align-items: start; gap: 16px; }
+.form-saude { display: flex; flex-direction: column; gap: 16px; padding: 24px; }
+.form-saude h3 { margin-bottom: 2px; }
+.form-saude input[type="date"], .saude-medidas input { width: 100%; }
+.selecao-ponto { min-width: 0; margin: 0; padding: 0; border: 0; }
+.selecao-ponto legend { padding: 0; color: var(--texto); font-size: 14px; font-weight: 600; }
+.saude-ajuda { margin: 6px 0 0; color: var(--suave); font-size: 12px; line-height: 1.5; }
+.abdomen-map { position: relative; width: 260px; max-width: 100%; height: 300px; margin: 8px auto 12px; }
+.abdomen-svg { width: 100%; height: 100%; overflow: visible; }
+.abdomen-svg path { fill: rgba(156, 205, 245, .12); stroke: var(--azul); stroke-width: 2; }
+.abdomen-svg .abdomen-svg-detalhe { fill: none; stroke: var(--azul); stroke-dasharray: 3 5; opacity: .35; }
+.abdomen-svg .abdomen-umbigo { fill: var(--azul); stroke: none; opacity: .65; }
+.abdomen-ponto { position: absolute; left: var(--x); top: var(--y); transform: translate(-50%, -50%); display: grid; place-items: center; width: 34px; height: 34px; padding: 0; border: 1px solid var(--borda); border-radius: 50%; background: var(--vidro-forte); color: var(--texto); font-size: 12px; cursor: pointer; transition: background .15s ease, border-color .15s ease, transform .15s ease; }
+.abdomen-ponto:hover, .abdomen-ponto.selecionado { border-color: var(--azul); background: var(--azul); color: #0e1a25; }
+.abdomen-ponto.selecionado { transform: translate(-50%, -50%) scale(1.12); }
+.saude-ponto-selecionado { margin: 0; color: var(--azul); font-size: 13px; text-align: center; }
+.saude-medidas { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.saude-medidas label { min-width: 0; }
+.saude-feedback { margin: 0; color: var(--verde); font-size: 13px; }
+.saude-feedback--erro { color: var(--vermelho); }
+.saude-relatorio { min-width: 0; }
+.saude-graficos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.saude-metrica { min-width: 0; padding: 14px; border: 1px solid var(--borda); border-radius: 14px; background: rgba(10, 17, 24, .26); }
+.saude-metrica-topo { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+.saude-metrica h4 { margin: 0; color: var(--suave); font-size: 13px; font-weight: 500; }
+.saude-metrica-topo strong { white-space: nowrap; font-size: 16px; font-variant-numeric: tabular-nums; }
+.saude-metrica-topo small { color: var(--suave); font-size: 11px; font-weight: 400; }
+.saude-variacao, .saude-contagem { margin: 6px 0 0; color: var(--suave); font-size: 11px; }
+.saude-grafico { display: block; width: 100%; height: auto; margin-top: 6px; stroke: var(--borda); stroke-width: 1; }
+.saude-grafico polyline { fill: none; stroke: var(--azul); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+.saude-grafico circle { fill: var(--azul); stroke: none; }
+.saude-lista { display: flex; flex-direction: column; }
+.saude-registro { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 14px 0; border-bottom: 1px solid var(--borda); }
+.saude-registro:last-child { border-bottom: 0; }
+.saude-registro-info { display: flex; flex-direction: column; gap: 5px; min-width: 0; font-size: 13px; overflow-wrap: anywhere; }
+.saude-registro-info strong { color: var(--texto); }
+.saude-registro-info span { color: var(--suave); }
+.saude-registro .btn-excluir { flex-shrink: 0; }
+
 /* ---------- responsivo ---------- */
 @media (max-width: 1050px) {
   .grade-kpi { grid-template-columns: repeat(2, 1fr); }
   .grade-graficos, .grade-duas { grid-template-columns: 1fr; }
+  .saude-grade { grid-template-columns: 1fr; }
 }
 
 @media (max-width: 760px) {
@@ -271,6 +305,7 @@ select option { background: #16222e; }
   .topo .logo { font-size: 20px; }
   .busca { order: 3; flex: 1 1 100%; max-width: none; margin-left: 0; }
   .usuario-nome { display: none; }
+  .usuario { flex-basis: auto; width: auto; }
   .nav-principal {
     position: fixed; z-index: 10; left: 14px; right: 14px; bottom: 14px; top: auto;
     flex-direction: row; justify-content: space-around; border-radius: 24px; padding: 8px;
@@ -286,6 +321,8 @@ select option { background: #16222e; }
   .linha-dupla { grid-template-columns: 1fr; }
   .grafico-meses { gap: 4px; }
   .barra-mes { font-size: 10px; }
+  .saude-graficos { grid-template-columns: 1fr; }
+  .form-saude { padding: 18px; }
 }
 
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }

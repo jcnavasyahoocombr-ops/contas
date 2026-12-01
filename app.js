@@ -38,6 +38,7 @@ let salariosPorMes = {}; // { "2026-09": { "Eu": 5000, "Parceiro(a)": 4500 }, ..
 let categoriasDb = []; // [{id, nome}] — cadastradas pelo usuário; se vazio, usa a lista padrão do config
 let statusFaturas = {}; // { "cartaoId_2026-10": true (paga) | false (marcada como não paga) }
 let liquidacoes = []; // [{id, pessoa, valor, data}] — pagamentos recebidos de terceiros
+let registrosSaude = [];
 let mesSelecionado = formatoAnoMes(new Date());
 let categoriaFiltro = "todas";
 
@@ -126,6 +127,7 @@ let unsubSalarios = null;
 let unsubCategorias = null;
 let unsubFaturas = null;
 let unsubLiquidacoes = null;
+let unsubSaude = null;
 
 onAuthStateChanged(auth, (user) => {
   telaCarregando.hidden = true;
@@ -147,12 +149,16 @@ onAuthStateChanged(auth, (user) => {
     if (unsubCategorias) unsubCategorias();
     if (unsubFaturas) unsubFaturas();
     if (unsubLiquidacoes) unsubLiquidacoes();
+    if (unsubSaude) unsubSaude();
     cartoes = [];
     lancamentos = [];
     salariosPorMes = {};
     categoriasDb = [];
     statusFaturas = {};
     liquidacoes = [];
+    registrosSaude = [];
+    renderizarRelatorioSaude();
+    renderizarHistoricoSaude();
   }
 });
 
@@ -206,6 +212,22 @@ function iniciarListeners() {
     renderizarListaCategorias();
     renderizarLancamentos();
   });
+
+  const refSaude = query(collection(db, "households", householdId, "injection_tracking"));
+  unsubSaude = onSnapshot(
+    refSaude,
+    (snap) => {
+      registrosSaude = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+      renderizarRelatorioSaude();
+      renderizarHistoricoSaude();
+    },
+    () => {
+      registrosSaude = [];
+      renderizarRelatorioSaude();
+      renderizarHistoricoSaude();
+      mostrarFeedbackSaude("Não foi possível carregar os registros de saúde.", true);
+    }
+  );
 }
 
 // ---------- NAVEGAÇÃO ENTRE TELAS ----------
@@ -215,6 +237,7 @@ const views = {
   planilha: document.getElementById("view-planilha"),
   lancamentos: document.getElementById("view-lancamentos"),
   cartoes: document.getElementById("view-cartoes"),
+  saude: document.getElementById("view-saude"),
 };
 navItens.forEach((btn) => {
   btn.addEventListener("click", () => {
@@ -223,6 +246,195 @@ navItens.forEach((btn) => {
     Object.values(views).forEach((v) => (v.hidden = true));
     views[btn.dataset.view].hidden = false;
   });
+});
+
+// ---------- APLICAÇÕES E MEDIDAS ----------
+const metricasSaude = [
+  { id: "peso", label: "Peso", unidade: "kg" },
+  { id: "cintura", label: "Cintura", unidade: "cm" },
+  { id: "abdomen", label: "Abdômen", unidade: "cm" },
+  { id: "quadril", label: "Quadril", unidade: "cm" },
+  { id: "peito", label: "Peito", unidade: "cm" },
+  { id: "braco", label: "Braço", unidade: "cm" },
+  { id: "coxa", label: "Coxa", unidade: "cm" },
+];
+const formSaude = document.getElementById("form-saude");
+const inputDataSaude = document.getElementById("saude-data");
+const feedbackSaude = document.getElementById("saude-feedback");
+const botaoSalvarSaude = formSaude.querySelector('button[type="submit"]');
+let pontoSaudeSelecionado = "";
+
+function dataLocalISO() {
+  const hoje = new Date();
+  const mes = String(hoje.getMonth() + 1).padStart(2, "0");
+  const dia = String(hoje.getDate()).padStart(2, "0");
+  return `${hoje.getFullYear()}-${mes}-${dia}`;
+}
+
+inputDataSaude.value = dataLocalISO();
+
+function mostrarFeedbackSaude(mensagem, erro = false) {
+  feedbackSaude.textContent = mensagem;
+  feedbackSaude.classList.toggle("saude-feedback--erro", erro);
+  feedbackSaude.hidden = !mensagem;
+}
+
+document.querySelectorAll(".abdomen-ponto").forEach((botao) => {
+  botao.addEventListener("click", () => {
+    document.querySelectorAll(".abdomen-ponto").forEach((ponto) => {
+      ponto.classList.remove("selecionado");
+      ponto.setAttribute("aria-pressed", "false");
+    });
+    pontoSaudeSelecionado = botao.dataset.ponto;
+    botao.classList.add("selecionado");
+    botao.setAttribute("aria-pressed", "true");
+    document.getElementById("saude-ponto-selecionado").textContent =
+      `Ponto selecionado: ${pontoSaudeSelecionado}`;
+    mostrarFeedbackSaude("");
+  });
+});
+
+formSaude.addEventListener("submit", async (e) => {
+  e.preventDefault();
+  if (!pontoSaudeSelecionado) {
+    mostrarFeedbackSaude("Selecione no desenho o local da aplicação.", true);
+    return;
+  }
+  if (!uid) {
+    mostrarFeedbackSaude("Entre na sua conta para salvar o registro.", true);
+    return;
+  }
+
+  const registro = {
+    data: inputDataSaude.value,
+    ponto: pontoSaudeSelecionado,
+  };
+  metricasSaude.forEach(({ id }) => {
+    const valor = document.getElementById(`saude-${id}`).value;
+    if (valor !== "") registro[id] = Number(valor);
+  });
+
+  botaoSalvarSaude.disabled = true;
+  try {
+    await addDoc(collection(db, "households", householdId, "injection_tracking"), registro);
+    formSaude.reset();
+    inputDataSaude.value = dataLocalISO();
+    pontoSaudeSelecionado = "";
+    document.querySelectorAll(".abdomen-ponto").forEach((ponto) => {
+      ponto.classList.remove("selecionado");
+      ponto.setAttribute("aria-pressed", "false");
+    });
+    document.getElementById("saude-ponto-selecionado").textContent = "Nenhum ponto selecionado.";
+    mostrarFeedbackSaude("Registro salvo.");
+  } catch {
+    mostrarFeedbackSaude("Não foi possível salvar. Verifique a conexão e tente novamente.", true);
+  } finally {
+    botaoSalvarSaude.disabled = false;
+  }
+});
+
+function formatarDataSaude(data) {
+  return new Date(`${data}T12:00:00`).toLocaleDateString("pt-BR");
+}
+
+function formatarValorSaude(valor) {
+  return valor.toLocaleString("pt-BR", { maximumFractionDigits: 1 });
+}
+
+function renderizarRelatorioSaude() {
+  const container = document.getElementById("saude-graficos");
+  const cartoes = metricasSaude
+    .map((metrica) => {
+      const registros = registrosSaude
+        .filter((registro) => registro[metrica.id] !== undefined && registro[metrica.id] !== null)
+        .filter((registro) => Number.isFinite(Number(registro[metrica.id])))
+        .sort((a, b) => a.data.localeCompare(b.data) || a.id.localeCompare(b.id));
+      if (registros.length === 0) return "";
+
+      const valores = registros.map((registro) => Number(registro[metrica.id]));
+      let menor = Math.min(...valores);
+      let maior = Math.max(...valores);
+      if (menor === maior) {
+        menor -= 1;
+        maior += 1;
+      }
+      const pontos = valores.map((valor, indice) => {
+        const x = valores.length === 1 ? 140 : 12 + (indice * 256) / (valores.length - 1);
+        const y = 10 + ((maior - valor) / (maior - menor)) * 52;
+        return `${x},${y}`;
+      });
+      const primeiro = valores[0];
+      const atual = valores[valores.length - 1];
+      const variacao = atual - primeiro;
+      const textoVariacao =
+        registros.length === 1
+          ? "Um registro"
+          : `${variacao > 0 ? "+" : ""}${formatarValorSaude(variacao)} ${metrica.unidade} desde ${formatarDataSaude(registros[0].data)}`;
+
+      return `
+        <article class="saude-metrica">
+          <div class="saude-metrica-topo">
+            <h4>${metrica.label}</h4>
+            <strong>${formatarValorSaude(atual)} <small>${metrica.unidade}</small></strong>
+          </div>
+          <p class="saude-variacao">${textoVariacao}</p>
+          <svg class="saude-grafico" viewBox="0 0 280 72" role="img" aria-label="Gráfico de ${metrica.label}">
+            <line x1="8" y1="66" x2="272" y2="66"></line>
+            ${valores.length > 1 ? `<polyline points="${pontos.join(" ")}"></polyline>` : ""}
+            <circle cx="${pontos[pontos.length - 1].split(",")[0]}" cy="${pontos[pontos.length - 1].split(",")[1]}" r="4"></circle>
+          </svg>
+          <p class="saude-contagem">${registros.length} ${registros.length === 1 ? "medição" : "medições"}</p>
+        </article>`;
+    })
+    .filter(Boolean);
+
+  container.innerHTML = cartoes.length
+    ? cartoes.join("")
+    : '<p class="vazio">Seus gráficos aparecerão quando houver medidas registradas.</p>';
+}
+
+function renderizarHistoricoSaude() {
+  const container = document.getElementById("saude-historico");
+  const registros = [...registrosSaude].sort(
+    (a, b) => b.data.localeCompare(a.data) || b.id.localeCompare(a.id)
+  );
+  if (registros.length === 0) {
+    container.innerHTML = '<p class="vazio">Nenhum registro ainda.</p>';
+    return;
+  }
+
+  container.innerHTML = registros
+    .map((registro) => {
+      const medidas = metricasSaude
+        .filter((metrica) => registro[metrica.id] !== undefined && registro[metrica.id] !== null)
+        .map(
+          (metrica) =>
+            `${metrica.label}: ${formatarValorSaude(Number(registro[metrica.id]))} ${metrica.unidade}`
+        );
+      return `
+        <article class="saude-registro">
+          <div class="saude-registro-info">
+            <strong>${escapeHtml(formatarDataSaude(registro.data))}</strong>
+            <span>Aplicação: ${escapeHtml(registro.ponto || "Local não informado")}</span>
+            <span>${medidas.length ? medidas.map(escapeHtml).join(" · ") : "Sem medidas neste registro."}</span>
+          </div>
+          <button type="button" class="btn-excluir" data-excluir-saude="${escapeHtml(registro.id)}" aria-label="Excluir registro de ${escapeHtml(formatarDataSaude(registro.data))}">Excluir</button>
+        </article>`;
+    })
+    .join("");
+}
+
+document.getElementById("saude-historico").addEventListener("click", async (e) => {
+  const botao = e.target.closest("[data-excluir-saude]");
+  if (!botao || !window.confirm("Excluir este registro?")) return;
+  botao.disabled = true;
+  try {
+    await deleteDoc(doc(db, "households", householdId, "injection_tracking", botao.dataset.excluirSaude));
+    mostrarFeedbackSaude("Registro excluído.");
+  } catch {
+    botao.disabled = false;
+    mostrarFeedbackSaude("Não foi possível excluir o registro. Tente novamente.", true);
+  }
 });
 
 // ---------- CARTÕES ----------
