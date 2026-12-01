@@ -274,6 +274,18 @@ select option { background: #16222e; }
 .saude-feedback { margin: 0; color: var(--verde); font-size: 13px; }
 .saude-feedback--erro { color: var(--vermelho); }
 .saude-relatorio { min-width: 0; }
+.saude-resumo-corpo { display: grid; grid-template-columns: minmax(100px, .65fr) minmax(0, 1.35fr); align-items: center; gap: 12px; margin-bottom: 16px; padding: 14px; border: 1px solid var(--borda); border-radius: 14px; background: rgba(10, 17, 24, .26); }
+.saude-boneco { display: block; width: 100%; max-width: 150px; height: auto; margin: 0 auto; }
+.saude-boneco .saude-silhueta { fill: rgba(156, 205, 245, .18); stroke: var(--azul); stroke-width: 2; stroke-linejoin: round; }
+.saude-boneco .saude-bracos { fill: none; stroke: var(--azul); stroke-width: 9; stroke-linecap: round; stroke-linejoin: round; }
+.saude-boneco .saude-linhas-medida { fill: none; stroke: var(--verde); stroke-width: 1.5; stroke-dasharray: 3 3; opacity: .8; }
+.saude-medidas-atuais { display: grid; gap: 3px; min-width: 0; }
+.saude-medida-atual { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 4px 0; border-bottom: 1px solid var(--borda); font-size: 12px; }
+.saude-medida-atual:last-child { border-bottom: 0; }
+.saude-medida-atual > span { min-width: 0; color: var(--suave); overflow-wrap: anywhere; }
+.saude-medida-atual > div { display: flex; flex-direction: column; align-items: flex-end; white-space: nowrap; }
+.saude-medida-atual strong { font-size: 12px; font-variant-numeric: tabular-nums; }
+.saude-medida-atual small { color: var(--suave); font-size: 10px; }
 .saude-graficos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
 .saude-metrica { min-width: 0; padding: 14px; border: 1px solid var(--borda); border-radius: 14px; background: rgba(10, 17, 24, .26); }
 .saude-metrica-topo { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
@@ -322,6 +334,7 @@ select option { background: #16222e; }
   .grafico-meses { gap: 4px; }
   .barra-mes { font-size: 10px; }
   .saude-graficos { grid-template-columns: 1fr; }
+  .saude-resumo-corpo { grid-template-columns: 90px minmax(0, 1fr); gap: 8px; padding: 10px; }
   .form-saude { padding: 18px; }
 }
 

@@ -251,13 +251,22 @@ navItens.forEach((btn) => {
 // ---------- APLICAÇÕES E MEDIDAS ----------
 const metricasSaude = [
   { id: "peso", label: "Peso", unidade: "kg" },
-  { id: "cintura", label: "Cintura", unidade: "cm" },
-  { id: "abdomen", label: "Abdômen", unidade: "cm" },
-  { id: "quadril", label: "Quadril", unidade: "cm" },
+  { id: "cinturaUmbigo", label: "Cintura no umbigo", unidade: "cm" },
+  { id: "cinturaAcimaUmbigo", label: "Cintura acima do umbigo", unidade: "cm" },
   { id: "peito", label: "Peito", unidade: "cm" },
-  { id: "braco", label: "Braço", unidade: "cm" },
+  { id: "bunda", label: "Bunda", unidade: "cm" },
   { id: "coxa", label: "Coxa", unidade: "cm" },
+  { id: "pescoco", label: "Pescoço", unidade: "cm" },
+  { id: "bracoDireito", label: "Braço direito", unidade: "cm" },
+  { id: "bracoEsquerdo", label: "Braço esquerdo", unidade: "cm" },
 ];
+const metricasLegadasSaude = [
+  { id: "cintura", label: "Cintura (registro antigo)", unidade: "cm" },
+  { id: "abdomen", label: "Abdômen (registro antigo)", unidade: "cm" },
+  { id: "quadril", label: "Quadril (registro antigo)", unidade: "cm" },
+  { id: "braco", label: "Braço (registro antigo)", unidade: "cm" },
+];
+const metricasRelatorioSaude = [...metricasSaude, ...metricasLegadasSaude];
 const formSaude = document.getElementById("form-saude");
 const inputDataSaude = document.getElementById("saude-data");
 const feedbackSaude = document.getElementById("saude-feedback");
@@ -341,13 +350,43 @@ function formatarValorSaude(valor) {
   return valor.toLocaleString("pt-BR", { maximumFractionDigits: 1 });
 }
 
+function temValorSaude(registro, metrica) {
+  const valor = registro[metrica.id];
+  return valor !== undefined && valor !== null && valor !== "" && Number.isFinite(Number(valor));
+}
+
+function renderizarResumoMedidasSaude() {
+  const container = document.getElementById("saude-medidas-atuais");
+  const registrosOrdenados = [...registrosSaude].sort(
+    (a, b) => b.data.localeCompare(a.data) || b.id.localeCompare(a.id)
+  );
+  const metricasResumo = metricasSaude.concat(
+    metricasLegadasSaude.filter((metrica) => registrosOrdenados.some((registro) => temValorSaude(registro, metrica)))
+  );
+
+  container.innerHTML = metricasResumo
+    .map((metrica) => {
+      const registro = registrosOrdenados.find((item) => temValorSaude(item, metrica));
+      const valor = registro
+        ? `${formatarValorSaude(Number(registro[metrica.id]))} ${metrica.unidade}`
+        : "—";
+      const data = registro ? formatarDataSaude(registro.data) : "Sem registro";
+      return `
+        <div class="saude-medida-atual">
+          <span>${metrica.label}</span>
+          <div><strong>${valor}</strong><small>${data}</small></div>
+        </div>`;
+    })
+    .join("");
+}
+
 function renderizarRelatorioSaude() {
   const container = document.getElementById("saude-graficos");
-  const cartoes = metricasSaude
+  renderizarResumoMedidasSaude();
+  const cartoes = metricasRelatorioSaude
     .map((metrica) => {
       const registros = registrosSaude
-        .filter((registro) => registro[metrica.id] !== undefined && registro[metrica.id] !== null)
-        .filter((registro) => Number.isFinite(Number(registro[metrica.id])))
+        .filter((registro) => temValorSaude(registro, metrica))
         .sort((a, b) => a.data.localeCompare(b.data) || a.id.localeCompare(b.id));
       if (registros.length === 0) return "";
 
@@ -405,8 +444,8 @@ function renderizarHistoricoSaude() {
 
   container.innerHTML = registros
     .map((registro) => {
-      const medidas = metricasSaude
-        .filter((metrica) => registro[metrica.id] !== undefined && registro[metrica.id] !== null)
+      const medidas = metricasRelatorioSaude
+        .filter((metrica) => temValorSaude(registro, metrica))
         .map(
           (metrica) =>
             `${metrica.label}: ${formatarValorSaude(Number(registro[metrica.id]))} ${metrica.unidade}`
