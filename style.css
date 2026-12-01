@@ -17,15 +17,26 @@
 [hidden] { display: none !important; }
 
 html, body { margin: 0; min-height: 100%; }
+html { background-color: var(--fundo); }
 body {
+  position: relative;
+  isolation: isolate;
   font-family: var(--fonte);
   color: var(--texto);
+  background-color: var(--fundo);
+  -webkit-font-smoothing: antialiased;
+}
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
   background-color: var(--fundo);
   background-image: url("fundo.jpg");
   background-size: cover;
   background-position: center;
   background-repeat: no-repeat;
-  -webkit-font-smoothing: antialiased;
 }
 
 button, input, select { font-family: inherit; color: inherit; }
