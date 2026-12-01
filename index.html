@@ -70,6 +70,10 @@
       <svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="12.5" rx="2.5"/><path d="M3 10.5h18M7 15h3"/></svg>
       <span>Cartões</span>
     </button>
+    <button class="nav-item" data-view="recorrentes" title="Contas recorrentes" aria-label="Contas recorrentes">
+      <svg viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h4"/></svg>
+      <span>Contas</span>
+    </button>
     <button class="nav-item" data-view="saude" title="Saúde" aria-label="Saúde">
       <svg viewBox="0 0 24 24"><path d="M12 3.5v17M3.5 12h17"/><circle cx="12" cy="12" r="9"/></svg>
       <span>Saúde</span>
@@ -266,6 +270,81 @@
           <button type="submit" class="btn btn-primario">Adicionar</button>
         </form>
         <div id="lista-categorias" class="resumo-categorias"></div>
+      </div>
+    </section>
+
+    <!-- CONTAS RECORRENTES -->
+    <section id="view-recorrentes" class="view" hidden>
+      <header class="view-header">
+        <h2>Contas fixas e recorrentes</h2>
+        <p class="bloco-sub">Cadastre uma vez. As contas fixas entram automaticamente nos lançamentos mês a mês; nas variáveis, informe o valor de cada mês.</p>
+      </header>
+
+      <div class="recorrentes-grade">
+        <form id="form-conta-recorrente" class="form-lancamento vidro form-conta-recorrente">
+          <h3>Cadastrar conta mensal</h3>
+          <label>Nome da conta
+            <input type="text" id="recorrente-descricao" placeholder="Ex.: Netflix, condomínio, luz" required />
+          </label>
+          <div class="linha-dupla">
+            <label>Tipo
+              <select id="recorrente-tipo" required>
+                <option value="fixa">Fixa — mesmo valor todo mês</option>
+                <option value="variavel">Variável — informar o valor mensal</option>
+              </select>
+            </label>
+            <label id="recorrente-valor-fixo-linha">Valor mensal (R$)
+              <input type="number" id="recorrente-valor-fixo" min="0.01" step="0.01" inputmode="decimal" required />
+            </label>
+          </div>
+          <div class="linha-dupla">
+            <label>Dia do vencimento
+              <input type="number" id="recorrente-vencimento" min="1" max="31" required />
+            </label>
+            <label>Começa em
+              <input type="month" id="recorrente-inicio" required />
+            </label>
+          </div>
+          <label>Responsável
+            <select id="recorrente-responsavel" required></select>
+          </label>
+          <label>Categoria
+            <select id="recorrente-categoria" required></select>
+          </label>
+          <label>Forma de pagamento
+            <select id="recorrente-pagamento" required>
+              <option value="debito">Débito / transferência</option>
+              <option value="credito">Crédito</option>
+            </select>
+          </label>
+          <label id="recorrente-cartao-linha" hidden>Cartão
+            <select id="recorrente-cartao"></select>
+          </label>
+          <p id="recorrente-feedback" class="recorrente-feedback" role="status" aria-live="polite" hidden></p>
+          <button type="submit" class="btn btn-primario">Cadastrar conta</button>
+        </form>
+
+        <div class="vidro bloco recorrentes-lista-bloco">
+          <div class="recorrentes-cabecalho">
+            <div>
+              <h3>Contas do mês</h3>
+              <p class="bloco-sub">As contas variáveis entram nos lançamentos quando você salvar o valor.</p>
+            </div>
+            <label>Mês
+              <input type="month" id="recorrente-mes" />
+            </label>
+          </div>
+          <div id="lista-contas-recorrentes" class="lista-contas-recorrentes">
+            <p class="vazio">Nenhuma conta recorrente cadastrada.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="vidro bloco recorrentes-encerradas">
+        <h3>Recorrências encerradas</h3>
+        <div id="lista-contas-encerradas" class="lista-contas-recorrentes">
+          <p class="vazio">Nenhuma recorrência encerrada.</p>
+        </div>
       </div>
     </section>
 

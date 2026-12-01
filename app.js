@@ -12,6 +12,7 @@ import {
   doc,
   addDoc,
   deleteDoc,
+  getDoc,
   onSnapshot,
   query,
   orderBy,
@@ -39,7 +40,10 @@ let categoriasDb = []; // [{id, nome}] — cadastradas pelo usuário; se vazio, 
 let statusFaturas = {}; // { "cartaoId_2026-10": true (paga) | false (marcada como não paga) }
 let liquidacoes = []; // [{id, pessoa, valor, data}] — pagamentos recebidos de terceiros
 let registrosSaude = [];
+let contasRecorrentes = [];
+let cartoesCarregados = false;
 let mesSelecionado = formatoAnoMes(new Date());
+let mesContasRecorrentes = formatoAnoMes(new Date());
 let categoriaFiltro = "todas";
 
 function formatoAnoMes(d) {
@@ -128,6 +132,7 @@ let unsubCategorias = null;
 let unsubFaturas = null;
 let unsubLiquidacoes = null;
 let unsubSaude = null;
+let unsubContasRecorrentes = null;
 
 onAuthStateChanged(auth, (user) => {
   telaCarregando.hidden = true;
@@ -135,6 +140,7 @@ onAuthStateChanged(auth, (user) => {
     uid = user.uid;
     telaLogin.hidden = true;
     telaApp.hidden = false;
+    cartoesCarregados = false;
     const nomeUsuario = (user.email || "?").split("@")[0];
     document.getElementById("user-nome").textContent = nomeUsuario;
     document.getElementById("user-avatar").textContent = nomeUsuario.charAt(0);
@@ -150,6 +156,7 @@ onAuthStateChanged(auth, (user) => {
     if (unsubFaturas) unsubFaturas();
     if (unsubLiquidacoes) unsubLiquidacoes();
     if (unsubSaude) unsubSaude();
+    if (unsubContasRecorrentes) unsubContasRecorrentes();
     cartoes = [];
     lancamentos = [];
     salariosPorMes = {};
@@ -157,8 +164,11 @@ onAuthStateChanged(auth, (user) => {
     statusFaturas = {};
     liquidacoes = [];
     registrosSaude = [];
+    contasRecorrentes = [];
+    cartoesCarregados = false;
     renderizarRelatorioSaude();
     renderizarHistoricoSaude();
+    renderizarContasRecorrentes();
   }
 });
 
@@ -166,10 +176,14 @@ function iniciarListeners() {
   const refCartoes = query(collection(db, "households", householdId, "cards"), orderBy("nome"));
   unsubCartoes = onSnapshot(refCartoes, (snap) => {
     cartoes = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+    cartoesCarregados = true;
     renderizarCartoes();
     preencherSelectCartoes();
+    preencherSelectCartoesRecorrentes();
     renderizarResumo();
     renderizarLancamentos();
+    renderizarContasRecorrentes();
+    garantirLancamentosFixos();
   });
 
   const refLanc = query(collection(db, "households", householdId, "expenses"), orderBy("dataCompra", "desc"));
@@ -178,6 +192,7 @@ function iniciarListeners() {
     renderizarLancamentos();
     renderizarResumo();
     renderizarPlanilha();
+    renderizarContasRecorrentes();
   });
 
   const refSalarios = collection(db, "households", householdId, "salarios");
@@ -211,6 +226,7 @@ function iniciarListeners() {
     renderizarPillsCategoria();
     renderizarListaCategorias();
     renderizarLancamentos();
+    preencherCategoriasRecorrentes();
   });
 
   const refSaude = query(collection(db, "households", householdId, "injection_tracking"));
@@ -228,6 +244,20 @@ function iniciarListeners() {
       mostrarFeedbackSaude("Não foi possível carregar os registros de saúde.", true);
     }
   );
+
+  const refContasRecorrentes = collection(db, "households", householdId, "recurring_accounts");
+  unsubContasRecorrentes = onSnapshot(
+    refContasRecorrentes,
+    (snap) => {
+      contasRecorrentes = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+      renderizarContasRecorrentes();
+      if (cartoesCarregados) garantirLancamentosFixos();
+    },
+    (error) => {
+      console.error("Erro ao carregar contas recorrentes:", error);
+      mostrarFeedbackRecorrente("Não foi possível carregar as contas recorrentes.", true);
+    }
+  );
 }
 
 // ---------- NAVEGAÇÃO ENTRE TELAS ----------
@@ -238,6 +268,7 @@ const views = {
   lancamentos: document.getElementById("view-lancamentos"),
   cartoes: document.getElementById("view-cartoes"),
   saude: document.getElementById("view-saude"),
+  recorrentes: document.getElementById("view-recorrentes"),
 };
 navItens.forEach((btn) => {
   btn.addEventListener("click", () => {
@@ -246,6 +277,349 @@ navItens.forEach((btn) => {
     Object.values(views).forEach((v) => (v.hidden = true));
     views[btn.dataset.view].hidden = false;
   });
+});
+
+// ---------- CONTAS FIXAS E RECORRENTES ----------
+const formContaRecorrente = document.getElementById("form-conta-recorrente");
+const feedbackRecorrente = document.getElementById("recorrente-feedback");
+const botaoSalvarRecorrente = formContaRecorrente.querySelector('button[type="submit"]');
+const tipoContaRecorrente = document.getElementById("recorrente-tipo");
+const valorFixoRecorrente = document.getElementById("recorrente-valor-fixo");
+const linhaValorFixoRecorrente = document.getElementById("recorrente-valor-fixo-linha");
+const pagamentoRecorrente = document.getElementById("recorrente-pagamento");
+const linhaCartaoRecorrente = document.getElementById("recorrente-cartao-linha");
+const cartaoRecorrente = document.getElementById("recorrente-cartao");
+const mesRecorrenteInput = document.getElementById("recorrente-mes");
+
+function mostrarFeedbackRecorrente(mensagem, erro = false) {
+  feedbackRecorrente.textContent = mensagem;
+  feedbackRecorrente.classList.toggle("recorrente-feedback--erro", erro);
+  feedbackRecorrente.hidden = !mensagem;
+}
+
+function preencherCategoriasRecorrentes() {
+  const select = document.getElementById("recorrente-categoria");
+  const selecionada = select.value;
+  const nomes = categoriasDb.length ? categoriasDb.map((categoria) => categoria.nome) : categorias;
+  select.innerHTML =
+    '<option value="">Selecione uma categoria</option>' +
+    nomes.map((nome) => `<option value="${escapeHtml(nome)}">${escapeHtml(nome)}</option>`).join("");
+  if (nomes.includes(selecionada)) select.value = selecionada;
+}
+
+function preencherResponsaveisRecorrentes() {
+  const select = document.getElementById("recorrente-responsavel");
+  select.innerHTML =
+    '<option value="">Selecione uma pessoa</option>' +
+    pessoas.map((pessoa) => `<option value="${escapeHtml(pessoa)}">${escapeHtml(pessoa)}</option>`).join("");
+}
+
+function preencherSelectCartoesRecorrentes() {
+  const selecionado = cartaoRecorrente.value;
+  cartaoRecorrente.innerHTML =
+    '<option value="">Selecione um cartão</option>' +
+    cartoes
+      .map((cartao) => `<option value="${escapeHtml(cartao.id)}">${escapeHtml(cartao.nome)}</option>`)
+      .join("");
+  if (cartoes.some((cartao) => cartao.id === selecionado)) cartaoRecorrente.value = selecionado;
+}
+
+function atualizarCamposRecorrentes() {
+  const fixa = tipoContaRecorrente.value === "fixa";
+  linhaValorFixoRecorrente.hidden = !fixa;
+  valorFixoRecorrente.required = fixa;
+  const usaCredito = pagamentoRecorrente.value === "credito";
+  linhaCartaoRecorrente.hidden = !usaCredito;
+  cartaoRecorrente.required = usaCredito;
+}
+
+preencherResponsaveisRecorrentes();
+preencherCategoriasRecorrentes();
+preencherSelectCartoesRecorrentes();
+mesRecorrenteInput.value = mesContasRecorrentes;
+document.getElementById("recorrente-inicio").value = mesContasRecorrentes;
+atualizarCamposRecorrentes();
+
+tipoContaRecorrente.addEventListener("change", atualizarCamposRecorrentes);
+pagamentoRecorrente.addEventListener("change", atualizarCamposRecorrentes);
+mesRecorrenteInput.addEventListener("change", () => {
+  mesContasRecorrentes = mesRecorrenteInput.value || formatoAnoMes(new Date());
+  renderizarContasRecorrentes();
+});
+
+formContaRecorrente.addEventListener("submit", async (e) => {
+  e.preventDefault();
+  mostrarFeedbackRecorrente("");
+  const descricao = document.getElementById("recorrente-descricao").value.trim();
+  const tipo = tipoContaRecorrente.value;
+  const diaVencimento = Number(document.getElementById("recorrente-vencimento").value);
+  const inicioEm = document.getElementById("recorrente-inicio").value;
+  const pagamento = pagamentoRecorrente.value;
+  const cartaoId = pagamento === "credito" ? cartaoRecorrente.value : null;
+  const valorFixo = Number(valorFixoRecorrente.value);
+
+  if (!descricao || !inicioEm || !diaVencimento || diaVencimento < 1 || diaVencimento > 31) {
+    mostrarFeedbackRecorrente("Preencha o nome, o início e um dia de vencimento válido.", true);
+    return;
+  }
+  if (tipo === "fixa" && (!Number.isFinite(valorFixo) || valorFixo <= 0)) {
+    mostrarFeedbackRecorrente("Informe um valor fixo válido.", true);
+    return;
+  }
+  if (pagamento === "credito" && !cartoes.some((cartao) => cartao.id === cartaoId)) {
+    mostrarFeedbackRecorrente("Selecione um cartão cadastrado para esta conta.", true);
+    return;
+  }
+  if (!uid) {
+    mostrarFeedbackRecorrente("Entre na sua conta para cadastrar a recorrência.", true);
+    return;
+  }
+  if (
+    contasRecorrentes.some(
+      (conta) => conta.ativo && conta.descricao.toLocaleLowerCase() === descricao.toLocaleLowerCase()
+    )
+  ) {
+    mostrarFeedbackRecorrente("Já existe uma conta ativa com esse nome.", true);
+    return;
+  }
+
+  const novaConta = {
+    descricao,
+    tipo,
+    valorFixo: tipo === "fixa" ? valorFixo : null,
+    diaVencimento,
+    inicioEm,
+    ativo: true,
+    owner: document.getElementById("recorrente-responsavel").value,
+    categoria: document.getElementById("recorrente-categoria").value,
+    pagamento,
+    cartaoId,
+    criadoPorEmail: auth.currentUser?.email || "",
+  };
+  if (!novaConta.owner || !novaConta.categoria) {
+    mostrarFeedbackRecorrente("Selecione o responsável e a categoria.", true);
+    return;
+  }
+
+  botaoSalvarRecorrente.disabled = true;
+  try {
+    await addDoc(collection(db, "households", householdId, "recurring_accounts"), novaConta);
+    formContaRecorrente.reset();
+    document.getElementById("recorrente-inicio").value = formatoAnoMes(new Date());
+    atualizarCamposRecorrentes();
+    mostrarFeedbackRecorrente("Conta recorrente cadastrada.");
+  } catch (error) {
+    console.error("Erro ao cadastrar conta recorrente:", error);
+    mostrarFeedbackRecorrente("Não foi possível cadastrar a conta. Verifique a conexão e tente novamente.", true);
+  } finally {
+    botaoSalvarRecorrente.disabled = false;
+  }
+});
+
+function incrementarAnoMes(mes) {
+  const [ano, numeroMes] = mes.split("-").map(Number);
+  const proximo = new Date(ano, numeroMes, 1);
+  return formatoAnoMes(proximo);
+}
+
+function dataVencimentoRecorrente(mes, dia) {
+  const [ano, numeroMes] = mes.split("-").map(Number);
+  const ultimoDia = new Date(ano, numeroMes, 0).getDate();
+  return `${mes}-${String(Math.min(dia, ultimoDia)).padStart(2, "0")}`;
+}
+
+function idLancamentoRecorrente(contaId, mes) {
+  return `recorrente_${contaId}_${mes}`;
+}
+
+function dadosLancamentoRecorrente(conta, mes, valor) {
+  const dataCompra = dataVencimentoRecorrente(mes, conta.diaVencimento);
+  let competencia = mes;
+  let cartaoId = null;
+  if (conta.pagamento === "credito") {
+    const cartao = cartoes.find((item) => item.id === conta.cartaoId);
+    if (!cartao) throw new Error(`O cartão da conta "${conta.descricao}" não está disponível.`);
+    cartaoId = cartao.id;
+    competencia = competenciaDaCompra(dataCompra, cartao.virada, cartao.vencimento);
+  }
+  return {
+    descricao: conta.descricao,
+    valor,
+    dataCompra,
+    owner: conta.owner,
+    categoria: conta.categoria,
+    pagamento: conta.pagamento || "debito",
+    cartaoId,
+    competencia,
+    parcelaAtual: 1,
+    parcelasTotal: 1,
+    groupId: null,
+    recorrenciaId: conta.id,
+    recorrenciaMes: mes,
+    criadoPorEmail: auth.currentUser?.email || "",
+  };
+}
+
+async function garantirLancamentosFixos() {
+  if (!uid || !cartoesCarregados) return;
+  const mesAtual = formatoAnoMes(new Date());
+  const falhas = [];
+  for (const conta of contasRecorrentes) {
+    if (conta.tipo !== "fixa") continue;
+    const mesFinal = conta.ativo ? mesAtual : conta.encerradaEm;
+    if (!mesFinal || !conta.inicioEm || conta.inicioEm > mesFinal) continue;
+
+    for (let mes = conta.inicioEm; mes <= mesFinal; mes = incrementarAnoMes(mes)) {
+      const id = idLancamentoRecorrente(conta.id, mes);
+      if (lancamentos.some((lancamento) => lancamento.id === id)) continue;
+      try {
+        const referencia = doc(db, "households", householdId, "expenses", id);
+        const existente = await getDoc(referencia);
+        if (existente.exists()) continue;
+        await setDoc(referencia, dadosLancamentoRecorrente(conta, mes, Number(conta.valorFixo)));
+      } catch (error) {
+        console.error(`Erro ao gerar lançamento recorrente para "${conta.descricao}":`, error);
+        falhas.push(conta.descricao);
+        break;
+      }
+    }
+  }
+  if (falhas.length) {
+    mostrarFeedbackRecorrente(
+      `Não foi possível gerar automaticamente: ${[...new Set(falhas)].join(", ")}. Confira cartões e permissões.`,
+      true
+    );
+  }
+}
+
+function renderizarContasRecorrentes() {
+  const listaMes = document.getElementById("lista-contas-recorrentes");
+  const listaEncerradas = document.getElementById("lista-contas-encerradas");
+  if (!listaMes || !listaEncerradas) return;
+
+  const ativasNoMes = contasRecorrentes
+    .filter((conta) => conta.ativo && conta.inicioEm <= mesContasRecorrentes)
+    .sort((a, b) => a.diaVencimento - b.diaVencimento || a.descricao.localeCompare(b.descricao));
+  const encerradas = contasRecorrentes.filter((conta) => !conta.ativo);
+  const mesAtual = formatoAnoMes(new Date());
+
+  listaMes.innerHTML = ativasNoMes.length
+    ? ativasNoMes
+        .map((conta) => {
+          const lancamento = lancamentos.find(
+            (item) => item.recorrenciaId === conta.id && item.recorrenciaMes === mesContasRecorrentes
+          );
+          const vencimento = dataVencimentoRecorrente(mesContasRecorrentes, conta.diaVencimento);
+          const valor = lancamento?.valor ?? (conta.tipo === "fixa" ? Number(conta.valorFixo) : null);
+          const situacao =
+            conta.tipo === "fixa"
+              ? lancamento
+                ? "Lançada automaticamente"
+                : mesContasRecorrentes <= mesAtual
+                  ? "Lançamento automático pendente"
+                  : "Programada"
+              : lancamento
+                ? "Valor lançado neste mês"
+                : "Informe o valor da conta neste mês";
+          const valorHtml =
+            conta.tipo === "fixa"
+              ? `<strong class="recorrente-valor">${formatarMoeda(valor)}</strong>`
+              : `<label class="recorrente-valor-campo">Valor deste mês (R$)
+                   <input type="number" min="0.01" step="0.01" inputmode="decimal" data-valor-recorrente value="${lancamento ? escapeHtml(String(lancamento.valor)) : ""}" placeholder="Ex.: 150,00" />
+                 </label>`;
+          const botaoVariavel =
+            conta.tipo === "variavel"
+              ? `<button type="button" class="btn btn-primario btn-recorrente-lancar" data-salvar-recorrente="${escapeHtml(conta.id)}">${lancamento ? "Atualizar lançamento" : "Salvar valor e lançar"}</button>`
+              : "";
+          return `
+            <article class="conta-recorrente">
+              <div class="conta-recorrente-info">
+                <h4>${escapeHtml(conta.descricao)}</h4>
+                <span>${conta.tipo === "fixa" ? "Fixa" : "Variável"} · vence ${escapeHtml(formatarDataSaude(vencimento))} · ${escapeHtml(conta.categoria)}</span>
+                <small>${situacao}</small>
+              </div>
+              <div class="conta-recorrente-acoes">
+                ${valorHtml}
+                ${botaoVariavel}
+                <button type="button" class="btn-link btn-link-perigo" data-encerrar-recorrente="${escapeHtml(conta.id)}">Encerrar recorrência</button>
+              </div>
+            </article>`;
+        })
+        .join("")
+    : '<p class="vazio">Nenhuma conta ativa para este mês.</p>';
+
+  listaEncerradas.innerHTML = encerradas.length
+    ? encerradas
+        .map(
+          (conta) => `
+            <article class="conta-recorrente conta-recorrente--encerrada">
+              <div class="conta-recorrente-info">
+                <h4>${escapeHtml(conta.descricao)}</h4>
+                <span>${conta.tipo === "fixa" ? "Fixa" : "Variável"} · encerrada após ${escapeHtml(conta.encerradaEm || "—")}</span>
+              </div>
+              <button type="button" class="btn-link" data-reativar-recorrente="${escapeHtml(conta.id)}">Reativar</button>
+            </article>`
+        )
+        .join("")
+    : '<p class="vazio">Nenhuma recorrência encerrada.</p>';
+}
+
+document.getElementById("lista-contas-recorrentes").addEventListener("click", async (e) => {
+  const botaoSalvar = e.target.closest("[data-salvar-recorrente]");
+  const botaoEncerrar = e.target.closest("[data-encerrar-recorrente]");
+  if (botaoSalvar) {
+    const conta = contasRecorrentes.find((item) => item.id === botaoSalvar.dataset.salvarRecorrente);
+    const campoValor = botaoSalvar.closest(".conta-recorrente").querySelector("[data-valor-recorrente]");
+    const valor = Number(campoValor.value);
+    if (!conta || !Number.isFinite(valor) || valor <= 0) {
+      mostrarFeedbackRecorrente("Informe um valor mensal válido.", true);
+      return;
+    }
+    botaoSalvar.disabled = true;
+    try {
+      const id = idLancamentoRecorrente(conta.id, mesContasRecorrentes);
+      await setDoc(
+        doc(db, "households", householdId, "expenses", id),
+        dadosLancamentoRecorrente(conta, mesContasRecorrentes, valor)
+      );
+      mostrarFeedbackRecorrente("Valor salvo nos lançamentos do mês.");
+    } catch (error) {
+      console.error("Erro ao salvar o valor recorrente:", error);
+      mostrarFeedbackRecorrente("Não foi possível salvar o valor. Confira o cartão e tente novamente.", true);
+    } finally {
+      botaoSalvar.disabled = false;
+    }
+  } else if (botaoEncerrar) {
+    const conta = contasRecorrentes.find((item) => item.id === botaoEncerrar.dataset.encerrarRecorrente);
+    if (!conta || !window.confirm(`Encerrar a recorrência de "${conta.descricao}"?`)) return;
+    try {
+      await setDoc(
+        doc(db, "households", householdId, "recurring_accounts", conta.id),
+        { ativo: false, encerradaEm: formatoAnoMes(new Date()) },
+        { merge: true }
+      );
+      mostrarFeedbackRecorrente("Recorrência encerrada.");
+    } catch (error) {
+      console.error("Erro ao encerrar conta recorrente:", error);
+      mostrarFeedbackRecorrente("Não foi possível encerrar a recorrência.", true);
+    }
+  }
+});
+
+document.getElementById("lista-contas-encerradas").addEventListener("click", async (e) => {
+  const botao = e.target.closest("[data-reativar-recorrente]");
+  if (!botao) return;
+  try {
+    await setDoc(
+      doc(db, "households", householdId, "recurring_accounts", botao.dataset.reativarRecorrente),
+      { ativo: true, inicioEm: formatoAnoMes(new Date()), encerradaEm: null },
+      { merge: true }
+    );
+    mostrarFeedbackRecorrente("Recorrência reativada a partir deste mês.");
+  } catch (error) {
+    console.error("Erro ao reativar conta recorrente:", error);
+    mostrarFeedbackRecorrente("Não foi possível reativar a recorrência.", true);
+  }
 });
 
 // ---------- APLICAÇÕES E MEDIDAS ----------
