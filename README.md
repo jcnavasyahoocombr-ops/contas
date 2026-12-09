@@ -7,3 +7,9 @@
 - O mês pode ser selecionado para consultar e preencher os valores das contas variáveis.
 - Encerrar uma recorrência interrompe os próximos meses sem apagar lançamentos já criados. Ao reativar, ela volta a partir do mês atual.
 - As configurações ficam em `households/{householdId}/recurring_accounts`; os lançamentos mensais ficam junto às despesas, em `households/{householdId}/expenses`, e são compartilhados pelo espaço familiar.
+
+## UTFPR Mobile
+
+- A aba **UTFPR** abre `utfpr-mobile.html` como uma página independente, com navegação e aparência próprias.
+- Para usar as imagens originais, informe os caminhos relativos dos arquivos no objeto `IMAGENS` dessa página: `logoCabecalho`, `brasao`, `fotoAluno`, `logoApp` e `logoRodape`. Exemplo: `"assets/logo-utfpr.svg"`.
+- O botão de ampliar na carteira abre o código em tela cheia; **Girar código** muda sua orientação. O layout também se adapta quando o celular está na horizontal.

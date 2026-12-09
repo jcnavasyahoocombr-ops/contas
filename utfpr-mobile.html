@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>UTFPR Mobile</title>
+<style>
+:root{
+  --bg:#262626; --card:#1f1f1f; --gold:#e2c26e; --gold-d:#cfa94a;
+  --txt:#f1e9da; --mute:#8a857b; --line:#4a4538;
+  --amber:#9c6212; --pill:#5a3a12; --pill-t:#e0911a;
+  --blue:#2b8cf0; --blue-bg:#14222f;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{background:#111;font-family:-apple-system,"SF Pro Text","Segoe UI",Roboto,Helvetica,Arial,sans-serif;color:var(--txt);display:flex;justify-content:center;align-items:center}
+#app{position:relative;width:100%;max-width:420px;height:100%;max-height:900px;background:var(--bg);display:flex;flex-direction:column;overflow:hidden}
+@media(min-width:500px){#app{border-radius:28px;height:min(900px,96vh);box-shadow:0 0 0 1px #333,0 20px 60px #000}}
+
+/* fundo com rabiscos escolares */
+.bg{position:absolute;inset:0;pointer-events:none;opacity:.55;
+ -webkit-mask-image:linear-gradient(90deg,#000 0,#000 25%,transparent 62%);mask-image:linear-gradient(90deg,#000 0,#000 25%,transparent 62%)}
+header.top{position:relative;z-index:3;background:#212121;padding:calc(env(safe-area-inset-top,0px) + 18px) 0 8px;display:flex;justify-content:center;border-radius:0 0 22px 22px;box-shadow:0 4px 14px #0006}
+header.top svg,header.top img{height:50px;width:auto}
+header.sub{position:relative;z-index:3;background:#212121;display:flex;align-items:center;padding:calc(env(safe-area-inset-top,0px) + 22px) 16px 14px;border-radius:0 0 22px 22px;box-shadow:0 4px 14px #0006}
+header.sub button{background:none;border:0;color:var(--txt);width:36px;height:36px;display:grid;place-items:center;cursor:pointer}
+header.sub h1{flex:1;text-align:center;font-size:22px;font-weight:500;margin-right:36px}
+main{position:relative;z-index:2;flex:1;overflow-y:auto;padding:12px 8px 20px;scrollbar-width:none}
+main::-webkit-scrollbar{display:none}
+
+/* navegação inferior */
+nav{position:relative;z-index:3;display:flex;background:#1f1f1f;padding:8px 6px calc(env(safe-area-inset-bottom,0px) + 12px)}
+nav button{flex:1;background:none;border:0;color:var(--mute);display:flex;flex-direction:column;align-items:center;gap:4px;font-size:13px;letter-spacing:.4px;cursor:pointer;font-family:inherit}
+nav .ic{width:54px;height:36px;border-radius:18px;display:grid;place-items:center;transition:.2s}
+nav .ic svg{width:26px;height:26px}
+nav button.on{color:var(--txt)}
+nav button.on .ic{background:var(--gold);color:#222;width:106px}
+nav button:not(.on){color:#9d978a}
+
+/* abas de dia */
+.days{display:flex;background:#222;border-radius:22px;margin:0 0 12px;padding:6px 4px;box-shadow:0 2px 10px #0005}
+.days button{flex:1;background:none;border:0;color:#b9b2a3;font-size:16px;padding:16px 0 12px;position:relative;font-family:inherit;letter-spacing:.5px;cursor:pointer}
+.days button.on{color:var(--gold)}
+.days button.on::after{content:"";position:absolute;left:50%;bottom:4px;width:38px;height:4px;border-radius:2px;background:var(--gold);transform:translateX(-50%)}
+.aula{background:var(--amber);border-radius:20px;padding:22px 24px;box-shadow:0 4px 12px #0007;margin-bottom:12px}
+.aula h2{font-size:20px;font-weight:700;letter-spacing:.5px;margin-bottom:12px;color:#fff}
+.aula .l{display:flex;align-items:center;gap:10px;font-size:18px;margin-top:10px;color:#fbeedd}
+.aula .l svg{width:22px;height:22px;flex:none}
+.aula .tag{border:1.5px solid #f0b34f;border-radius:12px;padding:3px 10px;font-size:15px;color:#f9d79a;margin-left:2px}
+
+/* boletim */
+.disc{background:var(--card);border-radius:22px;overflow:hidden;margin-bottom:14px;box-shadow:0 3px 10px #0006}
+.disc .h{background:#e0c068;color:#3b2d0c;padding:26px 32px 20px}
+.disc .h h2{font-size:26px;font-weight:800;line-height:1.15}
+.disc .h p{margin-top:10px;font-size:19px;font-weight:700;letter-spacing:.4px}
+.disc .b{padding:34px 33px 26px}
+.status{display:flex;align-items:center;justify-content:center;gap:12px;border:3px solid var(--blue);background:var(--blue-bg);border-radius:14px;height:80px;color:var(--blue);font-weight:700;font-size:23px;margin-bottom:28px}
+.status svg{width:28px;height:28px}
+.row{display:flex;justify-content:space-between;align-items:center;height:55px;font-size:21px;letter-spacing:.4px}
+.v{background:var(--pill);color:var(--pill-t);font-weight:700;font-size:21px;border-radius:14px;min-width:66px;text-align:center;padding:6px 16px}
+.none{text-align:center;font-style:italic;color:#d9d2c3;margin-top:30px;font-size:21px}
+
+/* menu */
+.sec{display:block;width:max-content;margin:14px auto 12px;background:#2e2e2e;border-radius:18px;padding:10px 24px;font-size:20px;letter-spacing:1.5px;color:var(--txt)}
+.grp{background:var(--card);border-radius:22px;overflow:hidden;box-shadow:0 3px 10px #0006}
+.item{display:flex;align-items:center;gap:20px;padding:24px 28px 24px 26px;border-bottom:1.5px solid var(--line);cursor:pointer;width:100%;background:none;border-left:0;border-right:0;border-top:0;color:inherit;text-align:left;font-family:inherit}
+.item:last-child{border-bottom:0}
+.item:active{background:#2a2a2a}
+.item .c{width:80px;height:80px;border-radius:50%;background:var(--gold-d);display:grid;place-items:center;flex:none;color:#3b2d0c}
+.item .c svg{width:40px;height:40px}
+.item .t{flex:1}
+.item .t b{display:block;font-size:23px;font-weight:600;letter-spacing:.6px}
+.item .t span{display:block;color:var(--mute);font-size:19px;margin-top:6px}
+.item>svg{width:28px;height:28px;color:#e8e0d0;flex:none}
+
+/* aluno */
+.carteira{background:var(--card);border-radius:24px;padding:28px 24px 26px;text-align:center;box-shadow:0 3px 12px #0006;position:relative}
+.carteira svg.br,.carteira img.br{width:136px;height:136px;object-fit:contain}
+.carteira .inst{font-size:20px;line-height:1.5;color:#e8dfce;margin:10px 0 40px;letter-spacing:.3px}
+.foto{width:250px;height:250px;margin:0 auto;border-radius:6px;background:#c9c9c9;overflow:hidden;position:relative}
+.foto svg,.foto img{width:100%;height:100%;object-fit:cover}
+.carteira h2{font-size:34px;font-weight:700;color:#efe4d3;margin:56px 0 24px;line-height:1.2}
+.carteira .cur{font-size:25px;letter-spacing:1.5px;line-height:1.6;color:#efe4d3}
+.carteira .mat{font-size:29px;letter-spacing:2.5px;margin:34px 0 16px}
+.cod{background:#fff;border-radius:18px;height:170px;width:min(452px,100%);max-width:100%;margin:0 auto;padding:22px;display:flex}
+.cod svg{width:100%;height:100%}
+.exp{position:absolute;right:10px;bottom:94px;width:84px;height:84px;border-radius:50%;background:var(--gold-d);border:0;display:grid;place-items:center;color:#2a2008;cursor:pointer}
+.exp svg{width:40px;height:40px}
+.val{font-size:21px;color:#d9d2c3;margin-top:22px;letter-spacing:.8px}
+.scale{font-size:calc(min(100vw,420px)/736*16)}
+
+/* sobre */
+.sbox{background:var(--card);border-radius:22px;padding:26px 28px;margin-bottom:16px;box-shadow:0 3px 10px #0006}
+.sbox h3{font-size:24px;font-weight:700;margin-bottom:22px;letter-spacing:.4px}
+.sbox p{font-size:21px;line-height:1.4}
+.sbox a{color:var(--txt);font-size:21px}
+.sbox .n{font-size:21px;line-height:1.4;margin-bottom:18px}
+.appbox{background:var(--card);width:76%;margin:0 auto 16px;border-radius:22px;padding:30px 20px 26px;text-align:center}
+.appbox .ico{width:134px;height:134px;margin:0 auto 22px;background:#fff;position:relative;overflow:hidden}
+.appbox .ico img{display:block;width:100%;height:100%;object-fit:contain}
+.appbox h2{font-size:34px;letter-spacing:1.5px;font-weight:600;color:#e6dcc7}
+.appbox .ver{margin-top:20px;font-size:21px;color:#d9d2c3;display:flex;justify-content:center;align-items:center;gap:12px}
+.logoG{background:var(--card);border-radius:22px;width:90%;margin:0 auto;padding:26px 24px 22px;text-align:center}
+.logoG svg{width:100%;height:auto}
+.logoG img{display:block;width:100%;height:auto;object-fit:contain}
+.logoG p{font-size:19px;margin-top:14px;line-height:1.5}
+.logoG a{color:var(--gold);font-size:22px;display:block;margin-top:12px;text-decoration:none}
+.toast{position:absolute;left:50%;bottom:110px;transform:translateX(-50%);background:#e0d8c6;color:#222;padding:12px 20px;border-radius:24px;font-size:15px;z-index:9;opacity:0;transition:.25s;pointer-events:none;white-space:nowrap}
+.toast.on{opacity:1}
+.codigo-modal[hidden]{display:none}
+.codigo-modal{position:fixed;inset:0;z-index:20;background:#111f;display:flex;flex-direction:column;padding:calc(env(safe-area-inset-top,0px) + 16px) 18px calc(env(safe-area-inset-bottom,0px) + 16px);color:var(--txt)}
+.codigo-modal-top{display:flex;align-items:center;gap:12px}
+.codigo-modal-top h2{flex:1;font-size:20px}
+.codigo-modal-top button{border:1px solid var(--line);border-radius:12px;background:#252525;color:var(--txt);padding:10px 14px;font:inherit;cursor:pointer}
+.codigo-modal-body{flex:1;min-height:0;display:grid;place-items:center}
+.codigo-modal-code{width:min(86vw,900px);height:min(38vh,300px);padding:22px;background:#fff;border-radius:18px;transition:transform .25s,width .25s,height .25s}
+.codigo-modal-code svg{display:block;width:100%;height:100%}
+.codigo-modal-code.girado{width:min(74vh,900px);height:min(46vw,300px);transform:rotate(90deg)}
+@media (orientation:landscape) and (min-width:500px){#app{width:min(100%,900px);max-width:none;height:100%;max-height:none;border-radius:0}}
+</style>
+</head>
+<body>
+<div id="app">
+  <svg class="bg" width="100%" height="100%" aria-hidden="true">
+    <defs>
+      <pattern id="p" width="260" height="320" patternUnits="userSpaceOnUse">
+        <g fill="none" stroke="#5c5c5c" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" opacity=".8">
+          <circle cx="40" cy="40" r="22"/><path d="M40 18v44M18 40h44"/>
+          <rect x="120" y="30" width="46" height="56" rx="3" transform="rotate(-14 143 58)"/>
+          <path d="M60 130l36-6 8 28-36 6z"/><circle cx="188" cy="150" r="14"/><path d="M198 160l22 22"/>
+          <path d="M30 220a38 38 0 0176 0z"/><path d="M130 230h60v40h-60z"/><path d="M140 244h40M140 256h30"/>
+          <path d="M215 60l4 8 8 1-6 6 2 8-8-4-7 4 2-8-6-6 8-1z"/>
+          <path d="M60 290l5 8-5 8-5-8z"/>
+        </g>
+        <g fill="none" stroke="#5c5c5c" stroke-width="1.3"><circle cx="100" cy="200" r="4"/><circle cx="230" cy="260" r="5"/><circle cx="20" cy="300" r="4"/><circle cx="210" cy="20" r="4"/></g>
+      </pattern>
+    </defs>
+    <rect width="100%" height="100%" fill="url(#p)"/>
+  </svg>
+
+  <div id="head"></div>
+  <main id="main"></main>
+  <nav id="nav"></nav>
+  <div class="toast" id="toast"></div>
+</div>
+
+<div class="codigo-modal" id="codigo-modal" role="dialog" aria-modal="true" aria-labelledby="codigo-modal-titulo" hidden>
+  <div class="codigo-modal-top">
+    <h2 id="codigo-modal-titulo">Código ampliado</h2>
+    <button id="girar-codigo" type="button">Girar código</button>
+    <button id="fechar-codigo" type="button" aria-label="Fechar código ampliado">Fechar</button>
+  </div>
+  <div class="codigo-modal-body"><div class="codigo-modal-code" id="codigo-modal-conteudo"></div></div>
+</div>
+
+<script>
+/* ======= DADOS (troque aqui pelos seus) ======= */
+const ALUNO = {
+  nome: "NOME COMPLETO DO ALUNO",
+  curso: "SIST DE INFORMAÇÃO",
+  periodo: "5° PERÍODO",
+  matricula: "00000000",
+  validade: "31/12/2027"
+};
+const IMAGENS = {
+  logoCabecalho: "",
+  brasao: "",
+  fotoAluno: "",
+  logoApp: "",
+  logoRodape: ""
+};
+const HORARIOS = {
+  Seg: [{ nome: "Introdução À Interação Humano-Computador", hora: "16:40 - 19:30", turno: "Segunda-feira • Tarde", sala: "CB-107", prof: "Marilia Abrahao Amaral" }],
+  Ter: [], Qua: [], Qui: [], Sex: []
+};
+const BOLETIM = [
+  { nome: "Projeto E Análise De Algoritmos", cod: "ICSA30 - S01", faltas: 15, freq: "58%", limite: 12, previstas: 51, dadas: 36, mediaTurma: 0, parcial: "Indisponível" },
+  { nome: "Introdução À Interação Humano-Computador", cod: "ICSH31 - S73", faltas: 0, freq: "100%", limite: 12, previstas: 51, dadas: 36, mediaTurma: 0, parcial: "Indisponível" }
+];
+const DEV = {
+  coord: ["Rogério Ranthum", "ranthum@utfpr.edu.br"],
+  dev: ["Danilo Gonçalves Santos", "estag.danilosantos@utfpr.edu.br"],
+  colab: ["Brunno Marcel Ferreira Marins","Eduardo Schiliga","Felipe Kosloski Koga","Fernando Tetsuya D. Shinohara","Paulo Ricardo da Silva"],
+  apoio: [["Diretoria de Gestão de Tecnologia da Informação  - DIRGTI","dirgti@utfpr.edu.br"],["Diretoria de Gestão da Comunicação - DIRCOM","dircom@utfpr.edu.br"]]
+};
+
+/* ======= ÍCONES ======= */
+const I = {
+  aluno:'<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="8" r="4.2"/><path d="M3.5 21c0-4.6 3.8-7.2 8.5-7.2s8.5 2.6 8.5 7.2z"/></svg>',
+  hor:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9.5"/><path d="M12 6.5V12l3.5 2.5"/></svg>',
+  bol:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="3.5" y="3.5" width="17" height="17" rx="2.5"/><path d="M8.5 17v-5M12 17V7.5M15.5 17v-3" stroke-linecap="round"/></svg>',
+  menu:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>',
+  chev:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg>',
+  back:'<svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 5l-7 7 7 7"/></svg>',
+  hist:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 12a8.5 8.5 0 102.6-6.1L3.5 8.5"/><path d="M3.5 3.5v5h5M12 7.5V12l3 2"/></svg>',
+  matriz:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><rect x="3.5" y="3.5" width="17" height="17" rx="2"/><path d="M7.5 8h1M11 8h5.5M7.5 12h1M11 12h5.5M7.5 16h1M11 16h5.5" stroke-linecap="round"/></svg>',
+  pred:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M4 21V9l8-6 8 6v12h-5v-5H9v5z" opacity="0"/><path d="M5 21V10h6V3.5h8V21zm3-9v2h2v-2zm0 4v2h2v-2zm6-8v2h2V8zm0 4v2h2v-2zm0 4v2h2v-2z"/></svg>',
+  cfg:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M19.4 13a7.6 7.6 0 000-2l2.1-1.6-2-3.5-2.5 1a7.4 7.4 0 00-1.7-1L15 3.3h-4l-.4 2.6a7.4 7.4 0 00-1.7 1l-2.5-1-2 3.5L6.6 11a7.600 7.600 0 000 2l-2.100 1.600 2 3.500 2.500-1a7.400 7.400 0 001.700 1l.4 2.600h4l.4-2.600a7.400 7.400 0 001.700-1l2.500 1 2-3.500zM13 15.500a3.500 3.500 0 110-7 3.500 3.500 0 010 7z" transform="translate(-1 0)"/></svg>',
+  info:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="currentColor"/><path d="M12 11v6" stroke="#d9b45a" stroke-width="2.6" stroke-linecap="round"/><circle cx="12" cy="7.500" r="1.600" fill="#d9b45a"/></svg>',
+  sair:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 4H5.500A1.500 1.500 0 004 5.500v13A1.500 1.500 0 005.500 20H10M16 8l4 4-4 4M9.500 12H20"/></svg>',
+  relogio:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',
+  pin:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a7 7 0 00-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 00-7-7zm0 9.500A2.500 2.500 0 1112 6.500a2.500 2.500 0 010 5z"/></svg>',
+  pessoa:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><circle cx="12" cy="8" r="3.800"/><path d="M4.500 20.500c0-4 3.300-6 7.500-6s7.500 2 7.500 6z"/></svg>',
+  ampulheta:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12M6 21h12M7 3c0 5 5 6 5 9s-5 4-5 9M17 3c0 5-5 6-5 9s5 4 5 9"/></svg>',
+  exp:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.600" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20l16-16M13 4h7v7M11 20H4v-7"/></svg>'
+};
+
+/* ======= LOGO UTFPR (aproximação em SVG; troque pelo arquivo oficial se tiver) ======= */
+const LOGO = `<svg viewBox="0 0 232 52" xmlns="http://www.w3.org/2000/svg">
+<path d="M2 2h14v26a8 8 0 0016 0V2h14v27c0 14-9 22-22 22S2 43 2 29z" fill="#fff"/>
+<path d="M50 2h58v13H86v36H72V15H50z" fill="#fff"/>
+<rect x="86" y="15" width="14" height="36" fill="#ffc20e" opacity="0"/>
+<path d="M76 16h32v12H90v23H76z" fill="#ffc20e"/>
+<path d="M112 28h18v8h-18z" fill="#fff" opacity="0"/>
+<path d="M92 2h44v13H92z" fill="#fff" opacity="0"/>
+<text x="112" y="50" font-family="Arial Black,Arial,sans-serif" font-weight="900" font-size="46" fill="#fff" letter-spacing="-1">PR</text>
+</svg>`;
+const LOGO_G = LOGO.replace('viewBox="0 0 232 52"','viewBox="0 0 232 52" style="max-width:100%"');
+function imagem(chave, alt, classe){
+  const src=IMAGENS[chave];
+  return src ? `<img class="${classe}" src="${src}" alt="${alt}">` : "";
+}
+function iconeApp(){
+  return imagem("logoApp","Ícone do UTFPR Mobile","") ||
+    `<svg viewBox="0 0 134 134"><rect width="134" height="134" fill="#fff"/><g transform="translate(6 30) scale(.52)">${LOGO.replace(/<svg[^>]*>|<\/svg>/g,'').replace(/#fff/g,'#111')}</g><rect y="104" width="134" height="30" fill="#f5cb14"/><path d="M67 112l-10 4 10 4 10-4z" fill="#fff"/></svg>`;
+}
+
+/* ======= ESTADO / NAVEGAÇÃO ======= */
+const $ = s => document.querySelector(s);
+const head = $('#head'), main = $('#main'), nav = $('#nav');
+const modalCodigo = $('#codigo-modal'), conteudoCodigo = $('#codigo-modal-conteudo');
+let tab = 'hor', sub = null;
+const dias = ['Seg','Ter','Qua','Qui','Sex'];
+const hoje = new Date().getDay(); // 0=dom
+let dia = (hoje>=1 && hoje<=5) ? dias[hoje-1] : 'Seg';
+
+function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove('on'),1600)}
+function abrirCodigo(){
+  const codigo=main.querySelector(".cod svg");
+  if(!codigo)return;
+  conteudoCodigo.replaceChildren(codigo.cloneNode(true));
+  conteudoCodigo.classList.remove("girado");
+  modalCodigo.hidden=false;
+  $("#fechar-codigo").focus();
+}
+function fecharCodigo(){
+  modalCodigo.hidden=true;
+  conteudoCodigo.classList.remove("girado");
+}
+$("#fechar-codigo").addEventListener("click",fecharCodigo);
+$("#girar-codigo").addEventListener("click",()=>conteudoCodigo.classList.toggle("girado"));
+modalCodigo.addEventListener("click",e=>{if(e.target===modalCodigo)fecharCodigo()});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!modalCodigo.hidden)fecharCodigo()});
+
+function renderNav(){
+  const items=[['aluno','Aluno',I.aluno],['hor','Horários',I.hor],['bol','Boletim',I.bol],['menu','Menu',I.menu]];
+  nav.innerHTML=items.map(([k,l,ic])=>`<button class="${tab===k&&!sub?'on':''}" data-t="${k}"><span class="ic">${ic}</span>${l}</button>`).join('');
+  nav.querySelectorAll('button').forEach(b=>b.onclick=()=>{tab=b.dataset.t;sub=null;render()});
+}
+
+function viewAluno(){
+  const barras=(()=>{ // código de barras determinístico a partir da matrícula
+    let seed=[...ALUNO.matricula].reduce((a,c)=>a*31+c.charCodeAt(0),7), x=0, out='';
+    const rnd=()=>{seed=(seed*1103515245+12345)&0x7fffffff;return seed/0x7fffffff};
+    while(x<300){const w=1+Math.floor(rnd()*3.2), g=1+Math.floor(rnd()*2.6);
+      out+=`<rect x="${x}" y="0" width="${w}" height="100" fill="#000"/>`; x+=w+g;}
+    return out})();
+  return `<div class="carteira scale">
+    ${imagem("brasao","Brasão da UTFPR","br") || '<svg class="br" viewBox="0 0 140 140"><circle cx="70" cy="72" r="52" fill="#f1c40f" stroke="#2e8b3d" stroke-width="10"/><circle cx="70" cy="72" r="34" fill="#1f5fb5"/><circle cx="70" cy="72" r="34" fill="none" stroke="#fff" stroke-width="3"/><g fill="#fff"><circle cx="60" cy="68" r="2.500"/><circle cx="72" cy="64" r="2.500"/><circle cx="76" cy="76" r="2.500"/><circle cx="64" cy="80" r="2.500"/><circle cx="70" cy="72" r="2.500"/></g><path d="M70 6l6 14h-12z" fill="#e53935"/><path d="M10 112c20 22 100 22 120 0" fill="none" stroke="#1f5fb5" stroke-width="7"/></svg>'}
+    <div class="inst">Ministério da Educação<br>Universidade Tecnológica Federal do Paraná</div>
+    <div class="foto">${imagem("fotoAluno","Foto do aluno","") || '<svg viewBox="0 0 100 100"><rect width="100" height="100" fill="#d4d4d4"/><circle cx="50" cy="38" r="17" fill="#8a6f5a"/><path d="M12 100c0-26 17-38 38-38s38 12 38 38z" fill="#222"/></svg>'}</div>
+    <h2>${ALUNO.nome}</h2>
+    <div class="cur">${ALUNO.curso}<br>${ALUNO.periodo}</div>
+    <div class="mat">${ALUNO.matricula}</div>
+    <div class="cod"><svg viewBox="0 0 300 100" preserveAspectRatio="none">${barras}</svg></div>
+    <div class="val">Validade: ${ALUNO.validade}</div>
+    <button class="exp" type="button" aria-label="Ampliar código">${I.exp}</button>
+  </div>`;
+}
+
+function viewHor(){
+  const aulas=HORARIOS[dia]||[];
+  return `<div class="days">${dias.map(d=>`<button class="${d===dia?'on':''}" data-d="${d}">${d}</button>`).join('')}</div>`+
+  aulas.map(a=>`<div class="aula">
+    <h2>${a.nome}</h2>
+    <div class="l">${I.relogio}<span>${a.hora}</span><span class="tag">${a.turno}</span></div>
+    <div class="l">${I.pin}<span>${a.sala}</span></div>
+    <div class="l">${I.pessoa}<span>${a.prof}</span></div>
+  </div>`).join('');
+}
+
+function viewBol(){
+  return BOLETIM.map(d=>`<div class="disc">
+    <div class="h"><h2>${d.nome}</h2><p>${d.cod}</p></div>
+    <div class="b">
+      <div class="status">${I.ampulheta}Cursando</div>
+      <div class="row"><span>Suas faltas</span><span class="v">${d.faltas}</span></div>
+      <div class="row"><span>Sua frequência</span><span class="v">${d.freq}</span></div>
+      <div class="row"><span>Limite de faltas previsto</span><span class="v">${d.limite}</span></div>
+      <div class="row"><span>Aulas previstas</span><span class="v">${d.previstas}</span></div>
+      <div class="row"><span>Aulas dadas</span><span class="v">${d.dadas}</span></div>
+      <div class="row"><span>Nota média da turma</span><span class="v">${d.mediaTurma}</span></div>
+      <div class="row"><span>Sua média parcial</span><span class="v">${d.parcial}</span></div>
+      <div class="none">Nenhuma avaliação registrada</div>
+    </div></div>`).join('');
+}
+
+function it(ic,t,s,act){return `<button class="item" data-a="${act}"><span class="c">${ic}</span><span class="t"><b>${t}</b><span>${s}</span></span>${I.chev}</button>`}
+function viewMenu(){
+  return `<div class="sec">ACADÊMICO</div><div class="grp">
+    ${it(I.bol,'Boletim','Notas e frequência','bol')}
+    ${it(I.hor,'Horários','Suas aulas no semestre atual','hor')}
+    ${it(I.hist,'Histórico Acadêmico','Disciplinas já cursadas','x')}
+    ${it(I.matriz,'Matriz Curricular','Todas as disciplinas do curso','x')}</div>
+  <div class="sec">RESTAURANTE UNIVERSITÁRIO</div><div class="grp">
+    ${it(I.pred,'Minhas Refeições','Histórico de datas e valores do almoço e jantar','x')}</div>
+  <div class="sec">MAIS</div><div class="grp">
+    ${it(I.pred,'Campus','Informações dos campi','x')}
+    ${it(I.cfg,'Configurações','Preferências do app','x')}
+    ${it(I.info,'Sobre','Informações do app','sobre')}
+    ${it(I.sair,'Sair','Fazer logout do app','x')}</div>`;
+}
+
+function viewSobre(){
+  const mail=e=>`<a href="mailto:${e}">${e}</a>`;
+  return `<div class="appbox scale"><div class="ico">${iconeApp()}</div>
+    <h2>UTFPR Mobile</h2><div class="ver"><span>ⓘ v3.0.5 (11021)</span><span>•</span><span></span></div></div>
+  <div class="sbox"><h3>Coordenador</h3><p>${DEV.coord[0]}</p>${mail(DEV.coord[1])}</div>
+  <div class="sbox"><h3>Desenvolvedor</h3><p>${DEV.dev[0]}</p>${mail(DEV.dev[1])}</div>
+  <div class="sbox"><h3>Colaboradores Anteriores</h3>${DEV.colab.map(c=>`<div class="n" style="margin-bottom:12px">${c}</div>`).join('')}</div>
+  <div class="sbox"><h3>Apoiadores</h3>${DEV.apoio.map(([n,e])=>`<div class="n">${n}<br>${mail(e)}</div>`).join('')}</div>
+  <div class="logoG">${imagem("logoRodape","Logo da UTFPR","") || LOGO_G}<p>© 2026<br>Universidade Tecnológica Federal do Paraná</p><a href="https://utfpr.edu.br" target="_blank" rel="noopener">utfpr.edu.br</a></div>`;
+}
+
+function render(){
+  if(sub==='sobre'){
+    head.innerHTML=`<header class="sub"><button id="bk" aria-label="Voltar">${I.back}</button><h1>Sobre o app</h1></header>`;
+    $('#bk').onclick=()=>{sub=null;render()};
+    main.innerHTML=viewSobre();
+  } else {
+    head.innerHTML=`<header class="top">${imagem("logoCabecalho","Logo da UTFPR","") || LOGO}</header>`;
+    main.innerHTML={aluno:viewAluno,hor:viewHor,bol:viewBol,menu:viewMenu}[tab]();
+  }
+  main.scrollTop=0;
+  const botaoAmpliar=main.querySelector(".exp");
+  if(botaoAmpliar)botaoAmpliar.addEventListener("click",abrirCodigo);
+  main.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{dia=b.dataset.d;render()});
+  main.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{
+    const a=b.dataset.a;
+    if(a==='sobre'){sub='sobre';render()}
+    else if(a==='bol'||a==='hor'){tab=a;render()}
+    else toast('Tela não replicada neste protótipo');
+  });
+  renderNav();
+}
+render();
+</script>
+</body>
+</html>

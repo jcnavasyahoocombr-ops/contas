@@ -261,7 +261,7 @@ function iniciarListeners() {
 }
 
 // ---------- NAVEGAÇÃO ENTRE TELAS ----------
-const navItens = document.querySelectorAll(".nav-item");
+const navItens = document.querySelectorAll(".nav-item[data-view]");
 const views = {
   resumo: document.getElementById("view-resumo"),
   planilha: document.getElementById("view-planilha"),
