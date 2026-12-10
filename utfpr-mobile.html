@@ -271,7 +271,7 @@ function viewAluno(){
     <div class="foto">${imagem("fotoAluno","Foto do aluno","") || '<svg viewBox="0 0 100 100"><rect width="100" height="100" fill="#d4d4d4"/><circle cx="50" cy="38" r="17" fill="#8a6f5a"/><path d="M12 100c0-26 17-38 38-38s38 12 38 38z" fill="#222"/></svg>'}</div>
     <h2>${ALUNO.nome}</h2>
     <div class="cur">${ALUNO.curso}<br>${ALUNO.periodo}</div>
-    <div class="mat">${ALUNO.matricula}</div>
+    <div class="mat">${ALUNO.matriculas}</div>
     <div class="cod"><svg viewBox="0 0 300 100" preserveAspectRatio="none">${barras}</svg></div>
     <div class="val">Validade: ${ALUNO.validade}</div>
     <button class="exp" type="button" aria-label="Ampliar código">${I.exp}</button>
