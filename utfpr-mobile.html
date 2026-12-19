@@ -16,14 +16,15 @@ html,body{height:100%}
 body{background:#111;font-family:-apple-system,"SF Pro Text","Segoe UI",Roboto,Helvetica,Arial,sans-serif;color:var(--txt);display:flex;justify-content:center;align-items:center}
 #app{position:relative;width:100%;max-width:420px;height:100%;max-height:900px;background:var(--bg);display:flex;flex-direction:column;overflow:hidden}
 @media(min-width:500px){#app{border-radius:28px;height:min(900px,96vh);box-shadow:0 0 0 1px #333,0 20px 60px #000}}
+@media(max-width:499px){#app{width:100%;height:100dvh;max-height:none}}
 
 /* fundo com rabiscos escolares */
 .bg{position:absolute;inset:0;pointer-events:none;opacity:.55;
  -webkit-mask-image:linear-gradient(90deg,#000 0,#000 25%,transparent 62%);mask-image:linear-gradient(90deg,#000 0,#000 25%,transparent 62%)}
-.bg-photo{position:absolute;z-index:0;inset:0;width:100%;height:100%;object-fit:cover;object-position:left center;opacity:.55;pointer-events:none}
+.bg-photo{position:absolute;z-index:0;inset:0;width:100%;height:100%;object-fit:cover;object-position:left center;opacity:.42;pointer-events:none}
 .bg-photo[hidden],.bg-pattern[hidden]{display:none}
-header.top{position:relative;z-index:3;background:#212121;padding:calc(env(safe-area-inset-top,0px) + 18px) 0 8px;display:flex;justify-content:center;border-radius:0 0 22px 22px;box-shadow:0 4px 14px #0006}
-header.top svg,header.top img{height:74px;width:auto;object-fit:contain}
+header.top{position:relative;z-index:3;background:#212121;padding:calc(env(safe-area-inset-top,0px) + 12px) 0 8px;display:flex;justify-content:center;border-radius:0 0 22px 22px;box-shadow:0 4px 14px #0006}
+header.top svg,header.top img{height:64px;width:auto;object-fit:contain}
 header.sub{position:relative;z-index:3;background:#212121;display:flex;align-items:center;padding:calc(env(safe-area-inset-top,0px) + 22px) 16px 14px;border-radius:0 0 22px 22px;box-shadow:0 4px 14px #0006}
 header.sub button{background:none;border:0;color:var(--txt);width:36px;height:36px;display:grid;place-items:center;cursor:pointer}
 header.sub h1{flex:1;text-align:center;font-size:22px;font-weight:500;margin-right:36px}
@@ -76,17 +77,20 @@ nav button:not(.on){color:#9d978a}
 .item>svg{width:28px;height:28px;color:#e8e0d0;flex:none}
 
 /* aluno */
-.carteira{background:var(--card);border-radius:24px;padding:28px 24px 26px;text-align:center;box-shadow:0 3px 12px #0006;position:relative}
-.carteira svg.br,.carteira img.br{width:290px;height:152px;object-fit:contain}
+.carteira{background:rgba(31,31,31,.78);border-radius:24px;padding:16px 24px 18px;text-align:center;box-shadow:0 3px 12px #0006;position:relative;backdrop-filter:blur(2px)}
+.carteira svg.br,.carteira img.br{width:180px;height:95px;object-fit:contain}
 .carteira .inst{display:none}
-.foto{width:220px;height:220px;margin:0 auto;border-radius:6px;background:#c9c9c9;overflow:hidden;position:relative}
-.foto svg,.foto img{width:100%;height:100%;object-fit:cover}
-.carteira h2{font-size:30px;font-weight:700;color:#efe4d3;margin:56px 0 24px;line-height:1.2}
+.foto{width:200px;height:200px;margin:0 auto;border-radius:6px;background:rgba(201,201,201,.92);overflow:hidden;position:relative}
+.foto svg,.foto img{width:100%;height:100%;object-fit:cover;object-position:center 35%}
+.carteira h2{font-size:28px;font-weight:700;color:#efe4d3;margin:24px 0 10px;line-height:1.2}
 .carteira .cur{font-size:22px;letter-spacing:1.5px;line-height:1.6;color:#efe4d3}
-.carteira .mat{font-size:28px;letter-spacing:2.5px;margin:34px 0 16px}
-.cod{background:#fff;border-radius:18px;height:170px;width:min(452px,100%);max-width:100%;margin:0 auto;padding:22px;display:flex}
+.carteira .mat{font-size:28px;letter-spacing:2.5px;margin:20px 0 12px}
+.cod{background:#fff;border-radius:18px;height:135px;width:min(452px,100%);max-width:100%;margin:0 auto;padding:16px;display:flex}
 .cod svg{width:100%;height:100%}
-.exp{position:absolute;right:10px;bottom:94px;width:84px;height:84px;border-radius:50%;background:var(--gold-d);border:0;display:grid;place-items:center;color:#2a2008;cursor:pointer}
+.codigo-wrap{position:relative;width:min(452px,100%);margin:0 auto}
+.codigo-wrap .cod{width:100%}
+.codigo-wrap .exp svg{width:28px;height:28px}
+.exp{position:absolute;right:-24px;top:50%;width:54px;height:54px;border-radius:50%;background:var(--gold-d);border:0;display:grid;place-items:center;color:#2a2008;cursor:pointer;transform:translateY(-50%)}
 .exp svg{width:40px;height:40px}
 .val{font-size:21px;color:#d9d2c3;margin-top:22px;letter-spacing:.8px}
 .scale{font-size:calc(min(100vw,420px)/736*16)}
@@ -118,7 +122,6 @@ nav button:not(.on){color:#9d978a}
 .codigo-modal-code{width:min(86vw,900px);height:min(38vh,300px);padding:22px;background:#fff;border-radius:18px;transition:transform .25s,width .25s,height .25s}
 .codigo-modal-code svg{display:block;width:100%;height:100%}
 .codigo-modal-code.girado{width:min(74vh,900px);height:min(46vw,300px);transform:rotate(90deg)}
-@media (orientation:landscape) and (min-width:500px){#app{width:min(100%,900px);max-width:none;height:100%;max-height:none;border-radius:0}}
 </style>
 </head>
 <body>
@@ -168,7 +171,7 @@ const ALUNO = {
 const IMAGENS = {
   logoCabecalho: "logo superior.jpeg",
   brasao: "logo ministerio da educacao.jpeg",
-  fotoAluno: "",
+  fotoAluno: "imagem_aluno.jpg",
   logoApp: "logo superior.jpeg",
   logoRodape: "logo superior.jpeg",
   fundo: "fundo utfpr.jpeg"
@@ -282,9 +285,11 @@ function viewAluno(){
     <h2>${ALUNO.nome}</h2>
     <div class="cur">${ALUNO.curso}<br>${ALUNO.periodo}</div>
     <div class="mat">${ALUNO.matricula}</div>
-    <div class="cod"><svg viewBox="0 0 300 100" preserveAspectRatio="none">${barras}</svg></div>
+    <div class="codigo-wrap">
+      <div class="cod"><svg viewBox="0 0 300 100" preserveAspectRatio="none">${barras}</svg></div>
+      <button class="exp" type="button" aria-label="Ampliar código">${I.exp}</button>
+    </div>
     <div class="val">Validade: ${ALUNO.validade}</div>
-    <button class="exp" type="button" aria-label="Ampliar código">${I.exp}</button>
   </div>`;
 }
 
@@ -364,6 +369,8 @@ function render(){
   renderNav();
 }
 render();
+requestAnimationFrame(()=>{main.scrollTop=0});
+setTimeout(()=>{main.scrollTop=0},50);
 </script>
 </body>
 </html>
