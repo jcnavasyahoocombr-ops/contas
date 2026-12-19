@@ -20,8 +20,10 @@ body{background:#111;font-family:-apple-system,"SF Pro Text","Segoe UI",Roboto,H
 /* fundo com rabiscos escolares */
 .bg{position:absolute;inset:0;pointer-events:none;opacity:.55;
  -webkit-mask-image:linear-gradient(90deg,#000 0,#000 25%,transparent 62%);mask-image:linear-gradient(90deg,#000 0,#000 25%,transparent 62%)}
+.bg-photo{position:absolute;z-index:0;inset:0;width:100%;height:100%;object-fit:cover;object-position:left center;opacity:.55;pointer-events:none}
+.bg-photo[hidden],.bg-pattern[hidden]{display:none}
 header.top{position:relative;z-index:3;background:#212121;padding:calc(env(safe-area-inset-top,0px) + 18px) 0 8px;display:flex;justify-content:center;border-radius:0 0 22px 22px;box-shadow:0 4px 14px #0006}
-header.top svg,header.top img{height:50px;width:auto}
+header.top svg,header.top img{height:74px;width:auto;object-fit:contain}
 header.sub{position:relative;z-index:3;background:#212121;display:flex;align-items:center;padding:calc(env(safe-area-inset-top,0px) + 22px) 16px 14px;border-radius:0 0 22px 22px;box-shadow:0 4px 14px #0006}
 header.sub button{background:none;border:0;color:var(--txt);width:36px;height:36px;display:grid;place-items:center;cursor:pointer}
 header.sub h1{flex:1;text-align:center;font-size:22px;font-weight:500;margin-right:36px}
@@ -75,13 +77,13 @@ nav button:not(.on){color:#9d978a}
 
 /* aluno */
 .carteira{background:var(--card);border-radius:24px;padding:28px 24px 26px;text-align:center;box-shadow:0 3px 12px #0006;position:relative}
-.carteira svg.br,.carteira img.br{width:136px;height:136px;object-fit:contain}
-.carteira .inst{font-size:20px;line-height:1.5;color:#e8dfce;margin:10px 0 40px;letter-spacing:.3px}
-.foto{width:250px;height:250px;margin:0 auto;border-radius:6px;background:#c9c9c9;overflow:hidden;position:relative}
+.carteira svg.br,.carteira img.br{width:290px;height:152px;object-fit:contain}
+.carteira .inst{display:none}
+.foto{width:220px;height:220px;margin:0 auto;border-radius:6px;background:#c9c9c9;overflow:hidden;position:relative}
 .foto svg,.foto img{width:100%;height:100%;object-fit:cover}
-.carteira h2{font-size:34px;font-weight:700;color:#efe4d3;margin:56px 0 24px;line-height:1.2}
-.carteira .cur{font-size:25px;letter-spacing:1.5px;line-height:1.6;color:#efe4d3}
-.carteira .mat{font-size:29px;letter-spacing:2.5px;margin:34px 0 16px}
+.carteira h2{font-size:30px;font-weight:700;color:#efe4d3;margin:56px 0 24px;line-height:1.2}
+.carteira .cur{font-size:22px;letter-spacing:1.5px;line-height:1.6;color:#efe4d3}
+.carteira .mat{font-size:28px;letter-spacing:2.5px;margin:34px 0 16px}
 .cod{background:#fff;border-radius:18px;height:170px;width:min(452px,100%);max-width:100%;margin:0 auto;padding:22px;display:flex}
 .cod svg{width:100%;height:100%}
 .exp{position:absolute;right:10px;bottom:94px;width:84px;height:84px;border-radius:50%;background:var(--gold-d);border:0;display:grid;place-items:center;color:#2a2008;cursor:pointer}
@@ -121,7 +123,7 @@ nav button:not(.on){color:#9d978a}
 </head>
 <body>
 <div id="app">
-  <svg class="bg" width="100%" height="100%" aria-hidden="true">
+  <svg class="bg bg-pattern" id="bg-pattern" width="100%" height="100%" aria-hidden="true">
     <defs>
       <pattern id="p" width="260" height="320" patternUnits="userSpaceOnUse">
         <g fill="none" stroke="#5c5c5c" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" opacity=".8">
@@ -137,6 +139,7 @@ nav button:not(.on){color:#9d978a}
     </defs>
     <rect width="100%" height="100%" fill="url(#p)"/>
   </svg>
+  <img class="bg-photo" id="background-image" alt="" aria-hidden="true" hidden>
 
   <div id="head"></div>
   <main id="main"></main>
@@ -156,18 +159,19 @@ nav button:not(.on){color:#9d978a}
 <script>
 /* ======= DADOS (troque aqui pelos seus) ======= */
 const ALUNO = {
-  nome: "NOME COMPLETO DO ALUNO",
-  curso: "SIST DE INFORMAÇÃO",
-  periodo: "5° PERÍODO",
-  matricula: "00000000",
-  validade: "31/12/2027"
+  nome: "ROSI CRISTINE MARTINS NOGUEIRA",
+  curso: "ENGENHARIA ELETRICA",
+  periodo: "8° PERÍODO",
+  matricula: "02333791",
+  validade: "30/06/2027"
 };
 const IMAGENS = {
-  logoCabecalho: "",
-  brasao: "",
+  logoCabecalho: "logo superior.jpeg",
+  brasao: "logo ministerio da educacao.jpeg",
   fotoAluno: "",
-  logoApp: "",
-  logoRodape: ""
+  logoApp: "logo superior.jpeg",
+  logoRodape: "logo superior.jpeg",
+  fundo: "fundo utfpr.jpeg"
 };
 const HORARIOS = {
   Seg: [{ nome: "Introdução À Interação Humano-Computador", hora: "16:40 - 19:30", turno: "Segunda-feira • Tarde", sala: "CB-107", prof: "Marilia Abrahao Amaral" }],
@@ -229,7 +233,13 @@ function iconeApp(){
 const $ = s => document.querySelector(s);
 const head = $('#head'), main = $('#main'), nav = $('#nav');
 const modalCodigo = $('#codigo-modal'), conteudoCodigo = $('#codigo-modal-conteudo');
-let tab = 'hor', sub = null;
+const imagemFundo = $('#background-image'), padraoFundo = $('#bg-pattern');
+if(IMAGENS.fundo){
+  imagemFundo.src=IMAGENS.fundo;
+  imagemFundo.hidden=false;
+  padraoFundo.hidden=true;
+}
+let tab = 'aluno', sub = null;
 const dias = ['Seg','Ter','Qua','Qui','Sex'];
 const hoje = new Date().getDay(); // 0=dom
 let dia = (hoje>=1 && hoje<=5) ? dias[hoje-1] : 'Seg';
@@ -271,7 +281,7 @@ function viewAluno(){
     <div class="foto">${imagem("fotoAluno","Foto do aluno","") || '<svg viewBox="0 0 100 100"><rect width="100" height="100" fill="#d4d4d4"/><circle cx="50" cy="38" r="17" fill="#8a6f5a"/><path d="M12 100c0-26 17-38 38-38s38 12 38 38z" fill="#222"/></svg>'}</div>
     <h2>${ALUNO.nome}</h2>
     <div class="cur">${ALUNO.curso}<br>${ALUNO.periodo}</div>
-    <div class="mat">${ALUNO.matriculas}</div>
+    <div class="mat">${ALUNO.matricula}</div>
     <div class="cod"><svg viewBox="0 0 300 100" preserveAspectRatio="none">${barras}</svg></div>
     <div class="val">Validade: ${ALUNO.validade}</div>
     <button class="exp" type="button" aria-label="Ampliar código">${I.exp}</button>

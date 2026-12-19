@@ -11,5 +11,5 @@
 ## UTFPR Mobile
 
 - A aba **UTFPR** abre `utfpr-mobile.html` como uma página independente, com navegação e aparência próprias.
-- Para usar as imagens originais, informe os caminhos relativos dos arquivos no objeto `IMAGENS` dessa página: `logoCabecalho`, `brasao`, `fotoAluno`, `logoApp` e `logoRodape`. Exemplo: `"assets/logo-utfpr.svg"`.
+- Para usar suas imagens, informe os caminhos relativos no objeto `IMAGENS` de `utfpr-mobile.html`. Os campos `logoCabecalho`, `brasao` e `logoRodape` aceitam o logo da universidade; `fotoAluno` recebe a foto da carteira, `fundo` recebe a imagem de fundo da tela e `logoApp` recebe o ícone exibido em “Sobre”. Exemplo: `"assets/logo-utfpr.png"`. Coloque os arquivos na pasta `assets` ao lado de `utfpr-mobile.html`.
 - O botão de ampliar na carteira abre o código em tela cheia; **Girar código** muda sua orientação. O layout também se adapta quando o celular está na horizontal.
